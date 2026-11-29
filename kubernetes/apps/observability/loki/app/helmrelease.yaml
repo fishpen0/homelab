@@ -54,10 +54,20 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 256Mi
+          memory: 512Mi
         limits:
           cpu: 500m
           memory: 1Gi
+
+    # Memcached sizing: the chart sets request = limit = allocatedMemory * 1.2.
+    # Dataset is bounded by 72h retention (~110Mi observed in the chunks cache,
+    # zero evictions), so the chart defaults (8Gi / 1Gi) reserved ~11Gi for nothing.
+    chunksCache:
+      allocatedMemory: 512
+      allocatedCPU: 50m
+    resultsCache:
+      allocatedMemory: 64
+      allocatedCPU: 50m
 
     read:
       replicas: 0
