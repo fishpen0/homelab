@@ -18,6 +18,14 @@ spec:
     createNamespace: true
   values:
     alloy:
+      # Must live under alloy.* (top-level `resources` is not a chart value and was ignored).
+      resources:
+        requests:
+          cpu: 25m
+          memory: 320Mi
+        limits:
+          cpu: 200m
+          memory: 512Mi
       configMap:
         create: true
         content: |
@@ -71,14 +79,6 @@ spec:
 
     tolerations:
       - operator: Exists
-
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-      limits:
-        cpu: 200m
-        memory: 256Mi
 
     rbac:
       create: true
