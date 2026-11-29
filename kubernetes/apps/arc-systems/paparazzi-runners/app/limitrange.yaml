@@ -1,8 +1,8 @@
 ---
 # Caps runner/dind containers so a heavy build can't starve Longhorn or the
-# control-plane components (n1-n3 are schedulable). The scale-set chart builds
-# the pod spec itself, so a namespace-level default is more robust than
-# patching resources into chart values.
+# control-plane components (n1-n3 are schedulable). The runner container sets
+# its own resources in the HelmRelease; this covers the chart-generated dind
+# sidecar and init container, whose resources can't be set from chart values.
 apiVersion: v1
 kind: LimitRange
 metadata:
