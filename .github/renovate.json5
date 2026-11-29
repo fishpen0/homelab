@@ -142,6 +142,12 @@
       groupName: "cert-manager",
     },
     {
+      // ARC's controller and scale-set charts must run the same version.
+      description: "Group ARC controller and scale set updates",
+      matchPackageNames: ["/gha-runner-scale-set/"],
+      groupName: "actions-runner-controller",
+    },
+    {
       description: "Group Flux updates",
       matchPackageNames: ["/fluxcd/", "/^ghcr\\.io\\/fluxcd\\//"],
       groupName: "flux",

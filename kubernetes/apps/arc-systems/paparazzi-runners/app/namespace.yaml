@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: arc-paparazzi
+  labels:
+    name: arc-paparazzi
+    # containerMode dind runs a privileged sidecar, which Pod Security's default
+    # baseline level rejects. Scoped to this namespace only (private org repos).
+    pod-security.kubernetes.io/enforce: privileged
