@@ -1,0 +1,19 @@
+---
+# Caps runner/dind containers so a heavy build can't starve Longhorn or the
+# control-plane components (n1-n3 are schedulable). The scale-set chart builds
+# the pod spec itself, so a namespace-level default is more robust than
+# patching resources into chart values.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: runner-defaults
+  namespace: arc-paparazzi
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 250m
+        memory: 512Mi
+      default:
+        cpu: "2"
+        memory: 4Gi

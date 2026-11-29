@@ -1,0 +1,35 @@
+---
+# Org-level runner scale set for github.com/paparazzi-app. Workflows target it
+# with `runs-on: paparazzi-runners`. Ephemeral: one pod per job, scaled to zero
+# when idle. The cluster is arm64 (RK1), so jobs run as linux/arm64.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paparazzi-runners
+  namespace: arc-paparazzi
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: gha-runner-scale-set
+      version: "0.15.1"
+      sourceRef:
+        kind: HelmRepository
+        name: arc
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    githubConfigUrl: https://github.com/paparazzi-app
+    githubConfigSecret: paparazzi-github-app
+    runnerScaleSetName: paparazzi-runners
+    controllerServiceAccount:
+      namespace: arc-systems
+      name: arc-controller
+    minRunners: 0
+    maxRunners: 2
+    # Docker-in-Docker sidecar so workflows can `docker build`. Needs the
+    # privileged PSA label on the namespace.
+    containerMode:
+      type: dind

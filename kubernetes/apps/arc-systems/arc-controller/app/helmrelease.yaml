@@ -1,0 +1,31 @@
+---
+# Actions Runner Controller (runner scale set mode). Watches AutoscalingRunnerSet
+# CRs created by the gha-runner-scale-set charts and spawns a listener per scale
+# set. The controller itself holds no GitHub credentials; each scale set carries
+# its own (see ../../paparazzi-runners).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: arc-controller
+  namespace: arc-systems
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: gha-runner-scale-set-controller
+      version: "0.15.1"
+      sourceRef:
+        kind: HelmRepository
+        name: arc
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    # Fixed SA name so scale sets can reference it via controllerServiceAccount
+    # instead of relying on the chart's cluster lookup.
+    serviceAccount:
+      create: true
+      name: arc-controller
+    flags:
+      logLevel: info
