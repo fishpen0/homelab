@@ -33,3 +33,31 @@ spec:
     # privileged PSA label on the namespace.
     containerMode:
       type: dind
+    template:
+      spec:
+        # Soft spread: the scheduler's image-locality scoring otherwise stacks
+        # runners on the two nodes that have the runner image cached (n1/n4).
+        # ScheduleAnyway so a busy node never blocks a job from starting.
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                actions.github.com/scale-set-name: paparazzi-runners
+        # The chart takes the runner container verbatim from here (lists are
+        # replaced, not merged), so image/command repeat the chart defaults and
+        # only `resources` is new. Measured over long jobs: ~1.2 cores avg,
+        # ~1.45 peak, ~3.5Gi peak incl. page cache. The dind sidecar can't be
+        # set from values; it gets the LimitRange defaults.
+        containers:
+          - name: runner
+            image: ghcr.io/actions/actions-runner:latest
+            command: ["/home/runner/run.sh"]
+            resources:
+              requests:
+                cpu: 1500m
+                memory: 2Gi
+              limits:
+                cpu: "2"
+                memory: 4Gi
