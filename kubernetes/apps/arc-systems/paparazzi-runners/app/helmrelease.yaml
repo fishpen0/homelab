@@ -28,7 +28,7 @@ spec:
       namespace: arc-systems
       name: arc-controller
     minRunners: 0
-    maxRunners: 2
+    maxRunners: 4
     # Docker-in-Docker sidecar so workflows can `docker build`. Needs the
     # privileged PSA label on the namespace.
     containerMode:
