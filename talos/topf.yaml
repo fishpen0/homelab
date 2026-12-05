@@ -9,14 +9,14 @@ secretsPath: secrets.sops.yaml
 
 nodes:
   - host: n1
-    ip: 192.168.1.234
+    ip: 192.168.13.11
     role: control-plane
   - host: n2
-    ip: 192.168.1.235
+    ip: 192.168.13.12
     role: control-plane
   - host: n3
-    ip: 192.168.1.236
+    ip: 192.168.13.13
     role: control-plane
   - host: n4
-    ip: 192.168.1.233
+    ip: 192.168.13.14
     role: worker
