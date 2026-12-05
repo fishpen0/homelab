@@ -1,11 +1,8 @@
-# Pin etcd's advertised peer address while nodes are dual-homed on
-# 192.168.1.0/24 and 192.168.13.0/24 during the renumber. listenSubnets must
-# cover both: it defaults to advertisedSubnets, and peers still dial the old
-# URLs until Talos rewrites them.
+# Pin etcd's advertised peer address to the node LAN so an extra address on a
+# node (VIP, SLAAC ULA, a second subnet) can't become its peer URL. Talos
+# rewrites member peer URLs to match, but only while etcd has quorum: to
+# renumber, dual-home the nodes first (see the 2026-12 move to 192.168.13.0/24).
 cluster:
   etcd:
     advertisedSubnets:
-      - 192.168.13.0/24
-    listenSubnets:
-      - 192.168.1.0/24
       - 192.168.13.0/24

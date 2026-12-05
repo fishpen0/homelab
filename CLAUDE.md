@@ -25,8 +25,8 @@ At session end, ask the user to run `/cost`, then append an entry to `~/pm-autom
 GitOps homelab: a 4-node Kubernetes cluster on a TuringPi board, reconciled by Flux CD from `kubernetes/`. Changes to `main` are picked up within 1 minute and reconciled within 10.
 
 - **OS**: Talos Linux (immutable, no SSH — use `talosctl`). Versions pinned in `talos/topf.yaml`, bumped by Renovate. Configs rendered/applied with [topf](https://github.com/postfinance/topf).
-- **API endpoint**: `https://192.168.1.10:6443` (Talos VIP across n1–n3). Cluster name `turingpi`, CNI Flannel.
-- **Nodes**: n1=192.168.1.234, n2=.235, n3=.236 (control planes, schedulable); n4=.233 (worker).
+- **API endpoint**: `https://192.168.13.10:6443` (Talos VIP across n1–n3). Cluster name `turingpi`, CNI Flannel. The SA token issuer stays pinned at the old `https://192.168.1.10:6443` (`talos/control-plane/10-service-account-issuer.yaml`) — never change it on a live cluster.
+- **Nodes**: n1=192.168.13.11, n2=.12, n3=.13 (control planes, schedulable); n4=.14 (worker). House LAN `192.168.13.0/24` behind a UniFi Dream Router (gateway `.1`, DHCP pool `.100–.250`); AdGuard DNS at `.42`, Unraid at `.98`, MetalLB `.20–.29`. IPv4 only.
 - **Storage**: Longhorn, replicas=2, a disk on every node (`/var/mnt/longhorn`, see below), hard anti-affinity. A node reboot leaves volumes `degraded` until rebuilt — wait for all volumes `healthy` before taking down another node.
 
 ## Repository Structure
@@ -56,8 +56,8 @@ flux get kustomizations -n flux-system
 flux get helmreleases -A
 flux reconcile kustomization flux-system --with-source
 kubectl apply -k kubernetes/apps/<namespace>/<app>/app/   # manual apply
-talosctl health -n 192.168.1.234
-talosctl kubeconfig -n 192.168.1.10
+talosctl health -n 192.168.13.11
+talosctl kubeconfig -n 192.168.13.10
 tpi info; tpi power status                                  # TuringPi BMC
 cd tofu && tofu plan                                        # then tofu apply
 ```
@@ -95,13 +95,14 @@ topf apply                # confirms per node, waits for each to stabilize
 - A worktree lacks the gitignored `talos/age-key.txt`; symlink the main checkout's key into `talos/`.
 - **CI**: `.github/workflows/talos-validate.yaml` renders every node with throwaway secrets and runs `talosctl validate` on PRs touching `talos/`.
 - Apply Talos changes **before** pushing Kubernetes changes that depend on them.
+- **Re-IPing nodes** (done 2026-12, `192.168.1.0/24` → `.13.0/24`): dual-home first (new address primary, old secondary), then move etcd `advertisedSubnets`, VIP/endpoint, kubelet `validSubnets`, one at a time; Talos rewrites etcd peer URLs only while quorum holds. Before dropping the old addresses: every kube-apiserver must be re-created (`--advertise-address=$(POD_IP)` is fixed at container start, so a stale one leaves a dead IP in the `kubernetes` Service endpoints; `talosctl restart --namespace cri kube-system/kube-apiserver-<node>:kube-apiserver:<id>`), and Flannel must restart *after* the old addresses are gone — its VXLAN device keeps the source IP it started with (`public-ip-overwrite` only changes what peers dial). Skipping either broke cross-node pod traffic and degraded every Longhorn volume.
 
 ### Upgrades: upgrade the cluster, then merge
 
 Merging a version bump changes nothing on the nodes, so upgrade from the PR branch first and merge after, keeping `main` in sync with what's running.
 
 - **Talos**: `topf upgrade --dry-run`, then `topf upgrade` (control planes one at a time, drains each).
-- **Kubernetes**: `talosctl upgrade-k8s -n 192.168.1.10 --to <version>`. Never bump the field and `topf apply` — that skips skew checks.
+- **Kubernetes**: `talosctl upgrade-k8s -n 192.168.13.10 --to <version>`. Never bump the field and `topf apply` — that skips skew checks.
 - For minor bumps check the [Talos support matrix](https://docs.siderolabs.com/talos/latest/getting-started/support-matrix).
 
 ## Longhorn data path
@@ -114,7 +115,7 @@ The data disk is `/var/mnt/longhorn`, a directory on EPHEMERAL declared by `talo
 
 ## NAS-backed SMB shares (Unraid)
 
-Pods mount Unraid SMB shares via `csi-driver-smb` (no in-tree CIFS; NFS lacks credential auth and depends on node-IP stability — see `TODO/ipv6-stability.md`). `kube-system/csi-driver-smb-config/` holds one shared `smb-creds` ExternalSecret (1Password Login `unraid-k8s-user`) and the share PVs in `app/shares/`; a JSON6902 patch in `app/kustomization.yaml` injects all constant fields.
+Pods mount Unraid SMB shares via `csi-driver-smb` (no in-tree CIFS; NFS lacks credential auth and its exports are keyed to node IPs). `kube-system/csi-driver-smb-config/` holds one shared `smb-creds` ExternalSecret (1Password Login `unraid-k8s-user`) and the share PVs in `app/shares/`; a JSON6902 patch in `app/kustomization.yaml` injects all constant fields.
 
 To mount a share/subfolder:
 1. Add `csi-driver-smb-config/app/shares/<name>.yaml` with only `metadata.name`, `csi.volumeHandle`, and `csi.volumeAttributes.source` (`//192.168.13.98/<Share>/<subdir>`), and list it in `app/kustomization.yaml`.
