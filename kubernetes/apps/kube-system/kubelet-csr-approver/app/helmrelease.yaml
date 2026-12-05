@@ -20,6 +20,7 @@ spec:
     providerRegex: "^(n1|n2|n3|n4)$"
     providerIpPrefixes:
       - "192.168.1.0/24"
+      - "192.168.13.0/24"
       - "fdd7:ad7c:fa:4181::/64"
       - "fe80::/10"
       # ISP-assigned IPv6 prefix. Whitelisted at /48 because the /64 within can
