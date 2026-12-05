@@ -5,7 +5,7 @@
 cluster:
   etcd:
     advertisedSubnets:
-      - 192.168.1.0/24
+      - 192.168.13.0/24
     listenSubnets:
       - 192.168.1.0/24
       - 192.168.13.0/24
