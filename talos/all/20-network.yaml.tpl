@@ -14,7 +14,7 @@ machine:
           - {{ index $legacy .Node.Host }}/24
 {{- if eq .Node.Role "control-plane" }}
         vip:
-          ip: 192.168.1.10
+          ip: 192.168.13.10
 {{- end }}
         routes:
           - network: 0.0.0.0/0
