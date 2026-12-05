@@ -117,7 +117,7 @@ The data disk is `/var/mnt/longhorn`, a directory on EPHEMERAL declared by `talo
 Pods mount Unraid SMB shares via `csi-driver-smb` (no in-tree CIFS; NFS lacks credential auth and depends on node-IP stability — see `TODO/ipv6-stability.md`). `kube-system/csi-driver-smb-config/` holds one shared `smb-creds` ExternalSecret (1Password Login `unraid-k8s-user`) and the share PVs in `app/shares/`; a JSON6902 patch in `app/kustomization.yaml` injects all constant fields.
 
 To mount a share/subfolder:
-1. Add `csi-driver-smb-config/app/shares/<name>.yaml` with only `metadata.name`, `csi.volumeHandle`, and `csi.volumeAttributes.source` (`//192.168.1.98/<Share>/<subdir>`), and list it in `app/kustomization.yaml`.
+1. Add `csi-driver-smb-config/app/shares/<name>.yaml` with only `metadata.name`, `csi.volumeHandle`, and `csi.volumeAttributes.source` (`//192.168.13.98/<Share>/<subdir>`), and list it in `app/kustomization.yaml`.
 2. In the consuming app: a PVC (`storageClassName: ""`, `volumeName: <name>`, RWX) mounted via bjw-s `existingClaim`, and `dependsOn: csi-driver-smb-config` in its `ks.yaml`.
 
 PV↔PVC is 1:1, so two apps needing the same subfolder need two PVs (same `source`, different names).
