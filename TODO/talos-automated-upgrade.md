@@ -16,7 +16,7 @@ A GitHub Actions job on the Renovate PR (or on a `deploy` label) runs:
 ```bash
 topf apply --confirm=false
 topf upgrade --confirm=false
-# k8s bumps: talosctl upgrade-k8s -n 192.168.1.10 --to <version>
+# k8s bumps: talosctl upgrade-k8s -n 192.168.13.10 --to <version>
 ```
 
 then merges the PR on success.
@@ -24,7 +24,7 @@ then merges the PR on success.
 Requires:
 - The age key as a GitHub secret (repo is public — scope it to a protected
   environment with required reviewers).
-- Network access to the nodes (192.168.1.0/24) from the runner — Tailscale
+- Network access to the nodes (192.168.13.0/24) from the runner — Tailscale
   GitHub Action with a subnet router, or a self-hosted runner on the LAN.
 
 ## Done
