@@ -17,4 +17,6 @@ machine:
 apiVersion: v1alpha1
 kind: ResolverConfig
 nameservers:
-  - address: 192.168.1.42
+  # AdGuard on Unraid, on the house LAN (192.168.13.0/24). The nodes still sit on
+  # the UDR's legacy 192.168.1.0/24 network and reach it via the UDR.
+  - address: 192.168.13.42
