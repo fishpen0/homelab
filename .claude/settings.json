@@ -1,4 +1,7 @@
 {
+  "env": {
+   "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
   "permissions": {
     "allow": [
       "Bash(tpi --host turingpi.local --user root --password turing uart get *)",
