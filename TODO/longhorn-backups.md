@@ -9,7 +9,7 @@ Two options available on the NAS host:
 Either works. S3 gives better flexibility (can also be used by other tools). NFS is simpler to stand up.
 
 Steps:
-1. Choose NFS or S3-compatible (MinIO on NAS)
+1. Choose NFS or S3-compatible (Garage on NAS)
 2. If S3: deploy Garage on NAS (Docker container), create a bucket + access credentials
 3. Configure Longhorn `backupTarget` and `backupTargetCredentialSecret` in the HelmRelease
 4. Set a recurring backup schedule (RecurringJob) — e.g. daily snapshot + weekly backup
