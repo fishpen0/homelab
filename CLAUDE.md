@@ -1,24 +1,8 @@
 # CLAUDE.md
 
-## Session Start
-
-1. Announce the running model and the session's task.
-2. If a cheaper model would do, ask "This task would run fine on [model] — want to switch down?" If a more capable one is needed, ask "This task really needs Opus — want to switch up?" Wait for the answer.
-   - **Opus**: cross-referencing, multi-source synthesis, architecture, first-time builds with design decisions.
-   - **Sonnet**: routine work, editing existing code, most day-to-day tasks.
-   - **Haiku**: simple reads, copies, formatting, lookups, subagent research.
-
 ## New Tools
 
 Stop and tell the user before adding any new tool to the toolchain (CLI tools, `mise.toml` entries, package-manager installs, new dependencies, or wrappers like new runtimes). Wait for approval.
-
-## Cost & Context Hygiene
-
-Before each task, consider: cheaper model? independent tasks in parallel sessions? dead-weight context from finished work? an expensive autonomous loop without checkpoints?
-
-Flag a context switch when a distinct task finishes and the next is independent, or context is past ~40-50% and the remaining work doesn't need it. Don't flag mid-architect or mid-sync. Surface the tradeoff; the user decides.
-
-At session end, ask the user to run `/cost`, then append an entry to `~/pm-automation/.state/cost-log.yaml` with: date, task, type, cost, duration_api, duration_wall, code_changes, models (per-model breakdown), notes.
 
 ## What This Repo Is
 
