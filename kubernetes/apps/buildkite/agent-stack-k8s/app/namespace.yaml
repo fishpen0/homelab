@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: buildkite
+  labels:
+    name: buildkite
+    # Image builds in job pods need either a privileged dind/BuildKit container
+    # or rootless BuildKit with Unconfined seccomp/AppArmor; Pod Security's
+    # baseline level rejects both. Scoped to this namespace only.
+    pod-security.kubernetes.io/enforce: privileged
