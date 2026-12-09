@@ -1,0 +1,56 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agent-stack-k8s
+  namespace: buildkite
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: agent-stack-k8s
+      version: "0.54.0"
+      sourceRef:
+        kind: HelmRepository
+        name: buildkite
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    # Secret from externalsecret.yaml; skips the chart's own token Secret.
+    agentStackSecret: buildkite-agent-token
+    config:
+      # Steps target this with `agents: { queue: kubernetes }`. The queue must
+      # exist in the Buildkite cluster the agent token belongs to.
+      tags:
+        - queue=kubernetes
+      # Concurrent job pods. Matches ARC's maxRunners; the free plan allows 10.
+      max-in-flight: 4
+      # Command containers. Sized from the ARC runners' measured load
+      # (~1.2 cores avg, 1.45 peak, ~3.5GB with page cache).
+      resource-classes:
+        default:
+          resource:
+            requests:
+              cpu: 1500m
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+      default-resource-class-name: default
+      pod-spec-patch:
+        # Required by the chart schema (a PodSpec needs containers). Empty is
+        # a no-op: the controller swaps a nil list for [] before merging.
+        containers: []
+        # Spread job pods across nodes instead of piling onto whichever nodes
+        # already have the images cached (the ARC runners' n1/n4 problem).
+        # The controller labels every job pod with its controller ID, which
+        # is the Helm release fullname.
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                buildkite.com/controller-id: agent-stack-k8s
