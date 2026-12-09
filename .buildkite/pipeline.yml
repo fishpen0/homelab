@@ -1,0 +1,24 @@
+# Smoke test for the self-hosted Buildkite stack on this cluster
+# (kubernetes/apps/buildkite/agent-stack-k8s, queue `kubernetes`, arm64 nodes).
+# Each step runs in its own pod, in the image the step names.
+agents:
+  queue: kubernetes
+
+steps:
+  - label: ":kubernetes: runner info"
+    key: info
+    image: alpine:3.22
+    command: |
+      uname -m
+      nproc
+      grep PRETTY_NAME /etc/os-release
+      hostname
+
+  - label: ":flux: kustomize build"
+    key: kustomize
+    depends_on: info
+    image: alpine/k8s:1.37.3
+    command: |
+      kubectl kustomize kubernetes/apps > /dev/null
+      kubectl kustomize kubernetes/flux-system > /dev/null
+      echo "kustomize build OK"
