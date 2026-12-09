@@ -21,10 +21,10 @@ spec:
     # Secret from externalsecret.yaml; skips the chart's own token Secret.
     agentStackSecret: buildkite-agent-token
     config:
-      # Steps target this with `agents: { queue: k8s }` (also the cluster's default queue). The queue must
+      # Steps target this with `agents: { queue: kubernetes }`. The queue must
       # exist in the Buildkite cluster the agent token belongs to.
       tags:
-        - queue=k8s
+        - queue=kubernetes
       # Concurrent job pods. Matches ARC's maxRunners; the free plan allows 10.
       max-in-flight: 4
       # Command containers. Sized from the ARC runners' measured load

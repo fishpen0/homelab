@@ -1,8 +1,8 @@
 # Smoke test for the self-hosted Buildkite stack on this cluster
-# (kubernetes/apps/buildkite/agent-stack-k8s, queue `k8s`, arm64 nodes).
+# (kubernetes/apps/buildkite/agent-stack-k8s, queue `kubernetes`, arm64 nodes).
 # Each step runs in its own pod, in the image the step names.
 agents:
-  queue: k8s
+  queue: kubernetes
 
 steps:
   - label: ":kubernetes: runner info"
