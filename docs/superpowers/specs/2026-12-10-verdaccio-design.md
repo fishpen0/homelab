@@ -60,6 +60,11 @@ laid out as in CLAUDE.md ("Adding New Apps").
 Paparazzi's `pnpm-lock.yaml` has no npm registry URLs, so the setting redirects
 its downloads.
 
+## Fallback
+
+To bypass Verdaccio, remove `configmap.yaml` from the Buildkite kustomization.
+The reference is `optional`, so new jobs still start and use npm directly.
+
 ## Verification
 
 1. `curl` a package's metadata through the service from a pod.
