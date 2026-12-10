@@ -30,8 +30,17 @@ spec:
       requests:
         cpu: 100m
         memory: 256Mi
+      # A cold cache parses the full metadata of every package, some of it
+      # tens of MB, for several jobs at once.
       limits:
-        memory: 1Gi
+        memory: 2Gi
+    # A list, so the chart's own VERDACCIO_PORT has to be repeated. The heap
+    # ceiling sits below the memory limit.
+    extraEnvVars:
+      - name: VERDACCIO_PORT
+        value: "4873"
+      - name: NODE_OPTIONS
+        value: --max-old-space-size=1536
     configMap: |
       storage: /verdaccio/storage/data
       web:
@@ -44,14 +53,16 @@ spec:
       uplinks:
         npmjs:
           url: https://registry.npmjs.org/
-          # npm has stalled from this network before. The defaults would mark
-          # it down for 5 minutes after two failures.
-          timeout: 60s
+          # npm has stalled from this network before. `timeout` covers a whole
+          # request, including the download and any wait for a free socket.
+          timeout: 120s
+          # With the default retry of 2 this never trips, so a stall cannot
+          # lock npm out for later installs (the defaults would, for 5 minutes).
           max_fails: 5
           fail_timeout: 30s
           agent_options:
             keepAlive: true
-            maxSockets: 40
+            maxSockets: 120
             maxFreeSockets: 10
       packages:
         '@*/*':
