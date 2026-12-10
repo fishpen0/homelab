@@ -22,3 +22,59 @@ steps:
       kubectl kustomize kubernetes/apps > /dev/null
       kubectl kustomize kubernetes/flux-system > /dev/null
       echo "kustomize build OK"
+
+  # Renders every node's Talos config and validates it. The upstream talosctl
+  # and topf images have no shell, and the agent always runs `command` through
+  # /bin/sh, so they can't be the step image. Instead they're mounted as
+  # read-only image volumes (GA in Kubernetes 1.36) into a plain alpine
+  # container. Keep the tags in step with mise.toml.
+  - label: ":talos: talos validate"
+    key: talos-validate
+    # Evaluated at pipeline upload against the merge-base with origin/main, so
+    # like the GitHub workflow this only runs for branches touching these paths.
+    if_changed:
+      - "talos/**"
+      - "mise.toml"
+      - ".buildkite/pipeline.yml"
+    image: alpine:3.22
+    plugins:
+      - kubernetes:
+          podSpecPatch:
+            containers:
+              - name: container-0 # the step's command container
+                volumeMounts:
+                  - name: talosctl
+                    mountPath: /opt/talosctl
+                  - name: topf
+                    mountPath: /opt/topf
+            volumes:
+              - name: talosctl
+                image:
+                  reference: ghcr.io/siderolabs/talosctl:v1.14.7 # binary at /talosctl
+              - name: topf
+                image:
+                  reference: ghcr.io/postfinance/topf:v0.6.2 # binary at /usr/local/bin/topf
+    # `$$` escapes Buildkite's upload-time interpolation so the shell sees `$`.
+    command: |
+      export PATH="/opt/talosctl:/opt/topf/usr/local/bin:$$PATH"
+      talosctl version --client --short
+      topf --version
+      cd talos
+
+      # CI never sees the real age key: swap the encrypted bundle for
+      # throwaway plaintext secrets, which topf reads as-is. Only the config
+      # shape is under test here.
+      talosctl gen secrets --force -o secrets.sops.yaml
+      topf render -o output
+
+      # topf keeps going after a per-node template error, so check the count
+      # instead of trusting the exit code alone
+      expected=$$(grep -c '^  - host:' topf.yaml)
+      actual=$$(ls output/*.yaml | wc -l)
+      if [ "$$actual" -ne "$$expected" ]; then
+        echo "rendered $$actual configs, expected $$expected" >&2
+        exit 1
+      fi
+      for f in output/*.yaml; do
+        talosctl validate --config "$$f" --mode metal
+      done

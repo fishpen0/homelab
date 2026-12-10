@@ -31,7 +31,7 @@ Requires:
 
 - [x] Rolling upgrade orchestration (`topf upgrade`)
 - [x] Renovate `ignoreUnstable: true` for `siderolabs/talos` and the kubelet
-- [x] PR validation: `.github/workflows/talos-validate.yaml` renders + validates
+- [x] PR validation: `talos-validate` step in `.buildkite/pipeline.yml` renders + validates
 
 ## Acceptance criteria
 
