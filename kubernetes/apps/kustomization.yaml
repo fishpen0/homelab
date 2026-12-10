@@ -12,6 +12,7 @@ resources:
   - metallb-system
   - observability
   - tailscale
+  - verdaccio
 patches:
   # Inject HelmRelease defaults into every Flux Kustomization in this tree.
   # Fixes the 0-retry default (Stalled on any transient error) and ensures

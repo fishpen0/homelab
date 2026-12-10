@@ -1,13 +1,14 @@
 # Smoke test for the self-hosted Buildkite stack on this cluster
 # (kubernetes/apps/buildkite/agent-stack-k8s, queue `kubernetes`, arm64 nodes).
 # Each step runs in its own pod, in the image the step names.
+# That image needs `git`: the agent configures repository credentials inside it.
 agents:
   queue: kubernetes
 
 steps:
   - label: ":kubernetes: runner info"
     key: info
-    image: alpine:3.22
+    image: alpine/k8s:1.37.3
     command: |
       uname -m
       nproc
@@ -36,7 +37,7 @@ steps:
       - "talos/**"
       - "mise.toml"
       - ".buildkite/pipeline.yml"
-    image: alpine:3.22
+    image: alpine/k8s:1.37.3
     plugins:
       - kubernetes:
           podSpecPatch:
