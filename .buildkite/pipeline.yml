@@ -23,8 +23,8 @@ steps:
       kubectl kustomize kubernetes/flux-system > /dev/null
       echo "kustomize build OK"
 
-  # Port of .github/workflows/talos-validate.yaml. The upstream talosctl and
-  # topf images have no shell, and the agent always runs `command` through
+  # Renders every node's Talos config and validates it. The upstream talosctl
+  # and topf images have no shell, and the agent always runs `command` through
   # /bin/sh, so they can't be the step image. Instead they're mounted as
   # read-only image volumes (GA in Kubernetes 1.36) into a plain alpine
   # container. Keep the tags in step with mise.toml.
