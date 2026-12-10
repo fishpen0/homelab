@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - limitrange.yaml
+  - configmap.yaml
   - externalsecret.yaml
   - helmrepository.yaml
   - helmrelease.yaml

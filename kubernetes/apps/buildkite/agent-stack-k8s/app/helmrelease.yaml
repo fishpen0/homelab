@@ -39,6 +39,12 @@ spec:
               cpu: "2"
               memory: 4Gi
       default-resource-class-name: default
+      # npm packages come from the in-cluster Verdaccio cache.
+      default-command-params:
+        envFrom:
+          - configMapRef:
+              name: package-registry
+              optional: true
       pod-spec-patch:
         # Required by the chart schema (a PodSpec needs containers). Empty is
         # a no-op: the controller swaps a nil list for [] before merging.

@@ -1,0 +1,10 @@
+# Injected into every command container (helmrelease.yaml). Removing this
+# sends new jobs straight to registry.npmjs.org; the reference is optional.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: package-registry
+  namespace: buildkite
+data:
+  pnpm_config_registry: http://verdaccio.verdaccio.svc.cluster.local:4873/
