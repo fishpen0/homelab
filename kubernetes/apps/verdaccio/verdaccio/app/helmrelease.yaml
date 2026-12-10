@@ -1,0 +1,68 @@
+# Read-only pull-through cache for registry.npmjs.org, reachable at
+# http://verdaccio.verdaccio.svc.cluster.local:4873.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: verdaccio
+  namespace: verdaccio
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: verdaccio
+      version: "7.6.0"
+      sourceRef:
+        kind: HelmRepository
+        name: verdaccio
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    # The volume is ReadWriteOnce, so the old pod has to let go of it first.
+    strategy:
+      type: Recreate
+    persistence:
+      storageClass: longhorn
+      size: 20Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    configMap: |
+      storage: /verdaccio/storage/data
+      web:
+        enable: false
+      auth:
+        htpasswd:
+          file: /verdaccio/storage/htpasswd
+          # No sign-up, so no user can ever satisfy `publish` below.
+          max_users: -1
+      uplinks:
+        npmjs:
+          url: https://registry.npmjs.org/
+          # npm has stalled from this network before. The defaults would mark
+          # it down for 5 minutes after two failures.
+          timeout: 60s
+          max_fails: 5
+          fail_timeout: 30s
+          agent_options:
+            keepAlive: true
+            maxSockets: 40
+            maxFreeSockets: 10
+      packages:
+        '@*/*':
+          access: $all
+          publish: $authenticated
+          proxy: npmjs
+        '**':
+          access: $all
+          publish: $authenticated
+          proxy: npmjs
+      middlewares:
+        audit:
+          enabled: true
+      log: {type: stdout, format: pretty, level: http}
