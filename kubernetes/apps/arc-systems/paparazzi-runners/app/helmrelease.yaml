@@ -28,7 +28,9 @@ spec:
       namespace: arc-systems
       name: arc-controller
     minRunners: 0
-    maxRunners: 4
+    # A paparazzi CI run starts 5-6 jobs at once; 6 lets a whole run start
+    # together. Keep in step with agent-stack-k8s max-in-flight.
+    maxRunners: 6
     # Docker-in-Docker sidecar so workflows can `docker build`. Needs the
     # privileged PSA label on the namespace.
     containerMode:

@@ -26,7 +26,7 @@ spec:
       tags:
         - queue=kubernetes
       # Concurrent job pods. Matches ARC's maxRunners; the free plan allows 10.
-      max-in-flight: 4
+      max-in-flight: 6
       # Command containers. Sized from the ARC runners' measured load
       # (~1.2 cores avg, 1.45 peak, ~3.5GB with page cache).
       resource-classes:
