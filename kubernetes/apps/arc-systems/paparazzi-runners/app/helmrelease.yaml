@@ -48,13 +48,15 @@ spec:
               matchLabels:
                 actions.github.com/scale-set-name: paparazzi-runners
         # The chart takes the runner container verbatim from here (lists are
-        # replaced, not merged), so image/command repeat the chart defaults and
-        # only `resources` is new. Measured over long jobs: ~1.2 cores avg,
+        # replaced, not merged), so command repeats the chart default. The image
+        # is pinned so nodes don't re-check `latest` on every job; GitHub stops
+        # queueing to runners over 30 days out of date, so merge its bumps.
+        # `resources` is new. Measured over long jobs: ~1.2 cores avg,
         # ~1.45 peak, ~3.5Gi peak incl. page cache. The dind sidecar can't be
         # set from values; it gets the LimitRange defaults.
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:latest
+            image: ghcr.io/actions/actions-runner:2.339.0
             command: ["/home/runner/run.sh"]
             resources:
               requests:
