@@ -18,5 +18,9 @@ spec:
     createNamespace: true
   values:
     providerRegex: "^(n1|n2|n3|n4)$"
+    # Talos host DNS on the CoreDNS nodes answers its own hostname with its
+    # pod-network (flannel/cni0) addresses too, so the DNS cross-check denies
+    # those nodes' serving CSRs. Regex, node-username and IP-prefix checks still apply.
+    bypassDnsResolution: true
     providerIpPrefixes:
       - "192.168.13.0/24"
