@@ -1,8 +1,8 @@
 ---
 # Caps runner/dind containers so a heavy build can't starve Longhorn or the
-# control-plane components (n1-n3 are schedulable). The runner container sets
-# its own resources in the HelmRelease; this covers the chart-generated dind
-# sidecar and init container, whose resources can't be set from chart values.
+# control-plane components (n1-n3 are schedulable). The runner and dind
+# containers set their own resources in the HelmRelease; this covers the
+# init-dind-externals container and anything else without them.
 apiVersion: v1
 kind: LimitRange
 metadata:
