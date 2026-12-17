@@ -1,0 +1,19 @@
+---
+# The chart's own ServiceMonitor can't carry the `release` label that
+# kube-prometheus-stack selects on, so it is disabled and this one is used.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: zot
+  namespace: zot
+  labels:
+    release: kube-prometheus-stack
+spec:
+  endpoints:
+    - port: zot
+      path: /metrics
+      interval: 30s
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: zot
+      app.kubernetes.io/instance: zot
