@@ -39,6 +39,13 @@ spec:
       annotations:
         # Fixed: Talos node configs and dind args name this address.
         metallb.io/loadBalancerIPs: 192.168.13.20
+    # Zot walks its whole store before it listens (metaDB for search and
+    # retention). The default ~35s allowance would crash-loop it once the
+    # cache is large, and fallback would hide that. ~5 minutes.
+    startupProbe:
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      failureThreshold: 30
     resources:
       requests:
         cpu: 100m
