@@ -98,9 +98,9 @@ wins. So:
   last.
 
 A request for `library/postgres` matches only the Docker Hub rule. A request
-for `ghcr.io/pnpm/pnpm` matches `ghcr.io` first. If that fails (the image
-doesn't exist upstream), the request also matches the Docker Hub rule and gets
-a harmless 404 from Docker Hub.
+for `ghcr.io/pnpm/pnpm` matches `ghcr.io` first. The Docker Hub registry
+also `exclude`s `ghcr.io/**`, `quay.io/**` and `registry.k8s.io/**`, so a
+failed ghcr/quay/k8s lookup never falls through to Docker Hub.
 
 containerd also sends `?ns=<registry>` on mirror requests; Zot ignores it
 (open feature request zot#4187), which is why the path layout carries the
@@ -114,15 +114,17 @@ routing.
 - HelmRelease of the official `zot` chart (`project-zot/helm-charts`, app
   v2.1.24, image `ghcr.io/project-zot/zot`, linux/arm64 verified in its
   manifest).
-- One replica, `Recreate` strategy (ReadWriteOnce volume).
+- One replica. With `persistence: true` the chart renders a StatefulSet with a
+  volumeClaimTemplate.
 - Longhorn PVC, 30 GiB.
 - Service `type: LoadBalancer` with a fixed MetalLB IP from the `.20–.29`
   pool, port 5000, plain HTTP. Every client uses this one address:
   `http://<ip>:5000`.
-- `ks.yaml`: `dependsOn` `flux-system`, `longhorn`, `metallb-config`;
+- `ks.yaml`: `dependsOn` `flux-system`, `longhorn`, `metallb-config`, `monitoring`;
   `healthChecks` on the HelmRelease.
 - CPU and memory requests and a memory limit set.
-- Metrics extension on, with a ServiceMonitor for kube-prometheus-stack.
+- Metrics extension on, with our own ServiceMonitor labelled
+  `release: kube-prometheus-stack` (the chart's can't carry that label).
 - Web UI on (the owner wants to look around): Zot's `ui` and `search`
   extensions, served on the same port. Read-only like the rest. CVE scanning
   inside `search` stays off.
@@ -131,10 +133,13 @@ routing.
 
 - `http.compat: ["docker2s2"]`. Since v2.1.22 Zot rejects Docker-format
   images without it.
-- Sync, all registries `onDemand: true`, with `preserveDigest: true` so
-  digest-pinned pulls (`postgres:18@sha256:…`) keep their digests.
-  `manifestCheckInterval: 1h`, so a cached tag is checked upstream at most
-  once an hour instead of on every pull (the default is every pull).
+  It is also what keeps upstream digests, so digest-pinned pulls
+  (`postgres:18@sha256:…`) work. (`preserveDigest` is deprecated and ignored
+  in v2.1.24.)
+- Sync, all registries `onDemand: true`, `manifestCheckInterval: 1h`, so a
+  cached tag is checked upstream at most once an hour instead of on every pull
+  (the default is every pull). `manifestCheckTimeout: 10s`, so an unreachable
+  upstream fails fast and the stored manifest is served.
 - Registry order and mapping:
   1. `https://ghcr.io` → `/ghcr.io`
   2. `https://quay.io` → `/quay.io`
@@ -234,7 +239,7 @@ passes.
 - The exact MetalLB IP. Pick a free one in `.20–.29` from the live cluster.
 - Chart version (latest that ships app v2.1.24 or newer), and how the chart
   takes the config (`config` vs `configFiles`/`mountConfig`).
-- Exact config key spellings (`preserveDigest`, `manifestCheckInterval`,
+- Exact config key spellings (`manifestCheckInterval`,
   retention fields, `accessControl` for anonymous read-only). Verify against
   the v2.1.24 docs or source.
 - Resource values.
