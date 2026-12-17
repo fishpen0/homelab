@@ -1,6 +1,6 @@
 # Zot pull-through OCI mirror
 
-Status: approved 2026-12-16.
+Status: approved 2026-12-16; rolled out 2026-12-17 (#138–#142).
 
 ## Why
 
@@ -192,9 +192,17 @@ change; send it the address (and that it is plain HTTP) once Zot is verified.
 
 ## Failure behaviour
 
-- **Zot down, Service up (no endpoints):** connection refused, about 3 s, then
-  direct pull. Measured in a comparable setup; network-policy drops would cost
-  minutes, and there are none on this path.
+- **Zot down, Service up (no endpoints):** connection refused at once
+  (kube-proxy REJECT), then a direct pull. Measured 2026-12-17 with Zot scaled
+  to 0: refused in 6 ms; an uncached `busybox:1.35` pod pulled in 2.2 s; an
+  uncached ghcr image on n4 in 5 s.
+- **Zot up but upstream slow:** a cold miss is synced whole before Zot
+  answers (no `stream`, default `syncTimeout`), and clients don't fall back
+  while the connection is open. Worth evaluating `stream: true` if this bites.
+- **Cold cluster boot:** until MetalLB announces .20 and kube-proxy has rules,
+  each mirror request costs about an ARP timeout (~3 s) before fallback.
+- **Large cache, slow restart:** Zot walks its store before listening; the
+  startup probe allows ~5 minutes (`failureThreshold: 30`).
 - **Cluster rebuilt:** Zot's own image comes from `ghcr.io`, which falls back
   to upstream while Zot isn't there. No bootstrap loop.
 - **Cold miss during a Docker Hub 429:** still fails, as today, but only once
@@ -250,6 +258,21 @@ passes.
 - The exact pod template that reproduces `containerMode: dind` for the ARC
   runner scale set chart in use. Render the current release to see what it
   generates, and verify against that chart version.
+
+### Answers found during rollout (2026-12-16/17)
+
+- IP `192.168.13.20`; chart `0.2.2`, config via `config` with
+  `configFiles.config.json: null` (the chart refuses both).
+- `/metrics` needs `http.accessControl.metrics.anonymousPolicy: [read]`.
+- `preserveDigest` is deprecated in v2.1.24; `docker2s2` keeps digests.
+- Talos applied the mirrors with `NO_REBOOT`. The same apply rewrote a stale
+  installer tag (v1.14.2 to v1.14.7, matching the running nodes).
+- A 429 or timeout on the hourly check: Zot serves the cached copy (v2.1.24
+  `routes.go`, per the final review's source reading).
+- ARC: chart 0.15.1's dind template reproduced exactly; the live spec differs
+  only by the mirror flags, `docker:29-dind`, dind resources and volume order.
+- The Paparazzi GitHub `e2e` job runs on `ubuntu-latest`, so ARC's dind was
+  verified by running its live container spec on its own instead.
 
 ## Calls made without the owner (check these)
 
