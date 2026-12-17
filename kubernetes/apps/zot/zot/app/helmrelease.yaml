@@ -82,6 +82,9 @@ spec:
           repositories:
             "**":
               anonymousPolicy: [read]
+          # Prometheus scrapes without credentials.
+          metrics:
+            anonymousPolicy: [read]
       log:
         level: info
       extensions:
