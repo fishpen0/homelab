@@ -25,8 +25,11 @@ spec:
       # exist in the Buildkite cluster the agent token belongs to.
       tags:
         - queue=kubernetes
-      # Concurrent job pods. Matches ARC's maxRunners; the free plan allows 10.
-      max-in-flight: 6
+      # Concurrent job pods; the free plan allows 10. Higher than ARC's
+      # maxRunners because this queue is the one that sits at its limit. The
+      # nodes fit about 12 job pods (fewer with dind), so with both full some
+      # wait as Pending.
+      max-in-flight: 8
       # Command containers. Sized from the ARC runners' measured load
       # (~1.2 cores avg, 1.45 peak, ~3.5GB with page cache).
       resource-classes:
