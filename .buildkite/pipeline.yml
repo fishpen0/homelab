@@ -15,6 +15,12 @@ steps:
       grep PRETTY_NAME /etc/os-release
       hostname
 
+  - label: ":lock: secrets check"
+    key: secrets-check
+    depends_on: info
+    image: alpine/k8s:1.37.3
+    command: sh .buildkite/scripts/secrets-check.sh
+
   - label: ":flux: kustomize build"
     key: kustomize
     depends_on: info
