@@ -1,0 +1,76 @@
+---
+# Queue depth and agent counts from the Buildkite agent API, for Prometheus.
+# Reuses the cluster agent token (../../agent-stack-k8s/app/externalsecret.yaml),
+# so it reports the queues of that one Buildkite cluster.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: buildkite-agent-metrics
+  namespace: buildkite
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: app-template
+      version: "5.4.0"
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+      interval: 1h
+  values:
+    controllers:
+      main:
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          main:
+            image:
+              repository: public.ecr.aws/buildkite/agent-metrics
+              tag: v5.13.0
+            # Without -backend it publishes to CloudWatch; without -interval it
+            # polls once and exits.
+            args:
+              - -backend=prometheus
+              - -interval=30s
+            env:
+              BUILDKITE_AGENT_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: buildkite-agent-token
+                    key: BUILDKITE_AGENT_TOKEN
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            # Set explicitly: the namespace LimitRange is sized for job pods.
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                cpu: 100m
+                memory: 128Mi
+    service:
+      main:
+        controller: main
+        ports:
+          metrics:
+            port: 8080
+    serviceMonitor:
+      main:
+        # kube-prometheus-stack only selects monitors carrying this label.
+        labels:
+          release: kube-prometheus-stack
+        service:
+          identifier: main
+        endpoints:
+          - port: metrics
+            path: /metrics
+            interval: 30s
