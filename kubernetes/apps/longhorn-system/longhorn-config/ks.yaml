@@ -14,3 +14,4 @@ spec:
   dependsOn:
     # RecurringJob CRD comes from the longhorn HelmRelease.
     - name: longhorn
+    - name: external-secrets-config
