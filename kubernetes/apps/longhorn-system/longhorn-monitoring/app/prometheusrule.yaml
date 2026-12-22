@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: longhorn-backups
+  namespace: longhorn-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: longhorn-backups
+      rules:
+        # Age of the last good backup, so it also catches jobs that never run.
+        # List every PVC that opts in to the backup-nightly job.
+        - alert: LonghornBackupStale
+          expr: |
+            time() - max by (pvc_namespace, pvc) (
+              longhorn_volume_last_backup_at{pvc=~"gitea-shared-storage|kube-prometheus-stack-grafana|alertmanager-kps-.*"}
+            ) > 36 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: No recent backup of {{ $labels.pvc_namespace }}/{{ $labels.pvc }}
+            description: The last good Longhorn backup to Unraid is over 36 hours old. Check the versitygw container on box and the backup-nightly job.

@@ -31,6 +31,9 @@ spec:
       create: true
       storageClass: longhorn
       size: 20Gi
+      labels:
+        recurring-job.longhorn.io/source: enabled
+        recurring-job.longhorn.io/backup-nightly: enabled
       accessModes:
         - ReadWriteOnce
 
