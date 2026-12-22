@@ -5,6 +5,7 @@ sops = "3.13.3"
 kubectl = "1.37.4"
 flux2 = "2.10.2"
 yq = "4.54.3"
+"github:home-operations/flate" = "0.8.2"
 
 [env]
 # sops/topf can't find the age key without this and fail with an unhelpful

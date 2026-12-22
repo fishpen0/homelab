@@ -21,14 +21,27 @@ steps:
     image: alpine/k8s:1.37.3
     command: sh .buildkite/scripts/secrets-check.sh
 
-  - label: ":flux: kustomize build"
-    key: kustomize
+  # Renders every Flux Kustomization and HelmRelease with flate, mounted as an
+  # image volume like talosctl below. Keep its tag in step with mise.toml.
+  - label: ":flux: render and test"
+    key: flux-test
     depends_on: info
     image: alpine/k8s:1.37.3
+    plugins:
+      - kubernetes:
+          podSpecPatch:
+            containers:
+              - name: container-0 # the step's command container
+                volumeMounts:
+                  - name: flate
+                    mountPath: /opt/flate
+            volumes:
+              - name: flate
+                image:
+                  reference: ghcr.io/home-operations/flate:0.8.2 # binary at /flate
     command: |
-      kubectl kustomize kubernetes/apps > /dev/null
-      kubectl kustomize kubernetes/flux-system > /dev/null
-      echo "kustomize build OK"
+      export PATH="/opt/flate:$$PATH"
+      sh .buildkite/scripts/flux-test.sh
 
   # Renders every node's Talos config and validates it. The upstream talosctl
   # and topf images have no shell, and the agent always runs `command` through
