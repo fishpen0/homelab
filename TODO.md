@@ -3,7 +3,7 @@
 See [TODO/](TODO/) for individual items:
 
 - [Authentik](TODO/authentik.md)
-- [Prometheus volume size](TODO/prometheus-volume-size.md)
+- [Leftover Longhorn snapshots](TODO/prometheus-volume-size.md)
 - [BMC Fan Controller](TODO/bmc-fan-controller.md)
 - [Observability Stack](TODO/observability.md)
 - [UnRAID Monitoring](TODO/unraid-monitoring.md)
