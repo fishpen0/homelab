@@ -4,19 +4,30 @@ set -eu
 fail=0
 bad() { echo "$1: $2" >&2; fail=1; }
 
-for f in $(git ls-files 'kubernetes/*.yaml' 'talos/*.yaml'); do
+# Assigned first so that set -e sees a git failure.
+files=$(git ls-files 'kubernetes/*.yaml' 'kubernetes/*.yml' 'kubernetes/*.json' \
+  'talos/*.yaml' 'talos/*.yml' 'talos/*.json')
+[ -n "$files" ] || { echo "no files to check" >&2; exit 1; }
+set -f
+IFS='
+'
+# Every value in a SOPS file, outside SOPS's own metadata.
+values='del(.sops) | .. | select(tag != "!!map" and tag != "!!seq")'
+
+for f in $files; do
   case "$f" in
-    *.sops.yaml)
-      ! yq '.sops.mac // "MISSING"' "$f" | grep -qx MISSING || bad "$f" "no SOPS metadata"
-      case "$f" in
-        talos/*) values='del(.sops) | .. | select(tag != "!!map" and tag != "!!seq")' ;;
-        *) values='(.data, .stringData) | select(. != null) | .[]' ;;
-      esac
-      plain=$(yq "$values | select(. != \"\" and (test(\"^ENC\\[\") | not)) | path | join(\".\")" "$f")
+    *.sops.yaml | *.sops.yml | *.sops.json)
+      mac=$(yq -o yaml '.sops.mac // "MISSING"' "$f") || { bad "$f" "unreadable"; continue; }
+      ! echo "$mac" | grep -qx MISSING || bad "$f" "no SOPS metadata"
+      plain=$(yq -o yaml "$values | select(. != \"\" and (test(\"^ENC\\[\") | not)) | path | join(\".\")" "$f") ||
+        { bad "$f" "unreadable"; continue; }
       [ -z "$plain" ] || bad "$f" "plaintext values: $(echo $plain)"
       ;;
     *)
-      ! yq '.kind' "$f" | grep -qx Secret || bad "$f" "Secret outside a *.sops.yaml file"
+      # Top-level objects and List items only: valuesFrom and the like name a
+      # Secret without being one.
+      kinds=$(yq -o yaml 'select(tag == "!!map") | (.kind, .items[]?.kind)' "$f") || { bad "$f" "unreadable"; continue; }
+      ! echo "$kinds" | grep -qx Secret || bad "$f" "Secret outside a *.sops.yaml file"
       ;;
   esac
 done
