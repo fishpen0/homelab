@@ -29,9 +29,15 @@ spec:
       configMap:
         create: true
         content: |
-          // Discover Kubernetes pod logs
+          // Discover pods on this node only: this is a DaemonSet, so without the
+          // selector every replica would tail the whole cluster.
           discovery.kubernetes "pods" {
             role = "pod"
+
+            selectors {
+              role  = "pod"
+              field = "spec.nodeName=" + sys.env("HOSTNAME")
+            }
           }
 
           // Relabel to extract log metadata
