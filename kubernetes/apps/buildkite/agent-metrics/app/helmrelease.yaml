@@ -32,7 +32,7 @@ spec:
           main:
             image:
               repository: public.ecr.aws/buildkite/agent-metrics
-              tag: v5.13.0
+              tag: v5.13.0@sha256:bec490e320a87f4cf45bc9e63778701a00ed4e038b370048ecc8ce59d3bb1809
             # Without -backend it publishes to CloudWatch; without -interval it
             # polls once and exits.
             args:
