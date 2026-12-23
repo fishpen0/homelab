@@ -32,6 +32,7 @@ Run `mise install` once. Infrastructure lives in its own namespace; user-facing 
 - Every directory's `kustomization.yaml` must list new resources explicitly.
 - **Secrets**: SOPS + age (`*.sops.yaml`, key at `talos/age-key.txt`, gitignored) or ExternalSecrets from 1Password.
 - Longhorn PVCs use the `longhorn` storage class.
+- **CI checks**: `.buildkite/scripts/flux-test.sh` renders every Kustomization and HelmRelease; `secrets-check.sh` rejects plaintext secrets. Run either locally with `mise exec -- sh <script>`. Keep the `flate` image tag in `.buildkite/pipeline.yml` in step with `mise.toml`.
 
 ## Common Operations
 
