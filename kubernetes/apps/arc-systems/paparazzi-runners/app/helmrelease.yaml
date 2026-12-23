@@ -1,7 +1,7 @@
 ---
 # Org-level runner scale set for github.com/paparazzi-app. Workflows target it
-# with `runs-on: paparazzi-runners`. Ephemeral: one pod per job, scaled to zero
-# when idle. The cluster is arm64 (RK1), so jobs run as linux/arm64.
+# with `runs-on: paparazzi-runners`. Ephemeral: one pod per job, scaled down
+# to one spare when idle. The cluster is arm64 (RK1), so jobs run as linux/arm64.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -27,7 +27,11 @@ spec:
     controllerServiceAccount:
       namespace: arc-systems
       name: arc-controller
-    minRunners: 0
+    # One idle spare on top of the jobs running; the controller replaces it when a
+    # job takes it. Since 0.15.0 the controller holds back a scale-up right after
+    # a runner finishes, until the listener's next 50 s poll, so without a spare
+    # each `needs:` handoff waits ~62 s (measured; 1-2 s with a runner ready).
+    minRunners: 1
     # A paparazzi CI run starts 5-6 jobs at once; 6 lets a whole run start
     # together. Shares node CPU with agent-stack-k8s max-in-flight.
     maxRunners: 6
