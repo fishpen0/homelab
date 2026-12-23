@@ -97,6 +97,15 @@
       minimumReleaseAge: null,
     },
     {
+      // Unlike an image rebuild, a new digest on a released chart version means
+      // someone re-pushed it. Look before deploying.
+      description: "Chart digest changes: manual review",
+      matchDepTypes: ["HelmChart"],
+      matchUpdateTypes: ["digest"],
+      automerge: false,
+      addLabels: ["needs-review"],
+    },
+    {
       description: "Longhorn: manual review required",
       matchPackageNames: ["longhorn"],
       automerge: false,

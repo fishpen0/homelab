@@ -1,0 +1,15 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: agent-stack-k8s
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: oci://ghcr.io/buildkite/helm/agent-stack-k8s
+  # Renovate bumps tag + digest together; Flux pulls by digest.
+  ref:
+    tag: 0.54.0
+    digest: sha256:a0651f66f95fe67139a420b5ccd1a3e22beff2516669520bfd083650dc99d38c
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
