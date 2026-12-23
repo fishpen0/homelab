@@ -19,6 +19,10 @@ spec:
   values:
     args:
       - --kubelet-preferred-address-types=InternalIP
+    apiService:
+      # The chart defaults to true, which makes the API server reject the CA bundle
+      # cainjector adds, so the serving cert is never verified.
+      insecureSkipTLSVerify: false
     tls:
       type: cert-manager
       certManager:
