@@ -1,0 +1,131 @@
+---
+# Org-level runner scale set for github.com/paparazzi-app. Workflows target it
+# with `runs-on: paparazzi-runners`. Ephemeral: one pod per job, scaled to zero
+# when idle. The cluster is arm64 (RK1), so jobs run as linux/arm64.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paparazzi-runners
+  namespace: arc-paparazzi
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: gha-runner-scale-set
+      version: "0.15.1"
+      sourceRef:
+        kind: HelmRepository
+        name: arc
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    githubConfigUrl: https://github.com/paparazzi-app
+    githubConfigSecret: paparazzi-github-app
+    runnerScaleSetName: paparazzi-runners
+    controllerServiceAccount:
+      namespace: arc-systems
+      name: arc-controller
+    minRunners: 0
+    # A paparazzi CI run starts 5-6 jobs at once; 6 lets a whole run start
+    # together. Shares node CPU with agent-stack-k8s max-in-flight.
+    maxRunners: 6
+    # Docker-in-Docker sidecar so workflows can `docker build`. Needs the
+    # privileged PSA label on the namespace. Written out below instead of
+    # `containerMode: dind`, whose generated sidecar takes no extra args: this
+    # is that chart's (0.15.1) dind template plus the Zot mirror flags and
+    # explicit resources.
+    template:
+      spec:
+        # Soft spread: the scheduler's image-locality scoring otherwise stacks
+        # runners on the two nodes that have the runner image cached (n1/n4).
+        # ScheduleAnyway so a busy node never blocks a job from starting.
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                actions.github.com/scale-set-name: paparazzi-runners
+        initContainers:
+          # Copies the runner's externals for the dind sidecar to mount.
+          - name: init-dind-externals
+            image: ghcr.io/actions/actions-runner:2.339.0
+            command: ["cp"]
+            args: ["-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
+            volumeMounts:
+              - name: dind-externals
+                mountPath: /home/runner/tmpDir
+          # Native sidecar. Docker Hub pulls (FROM lines, docker run) go
+          # through Zot first and fall back to Docker Hub if it is down.
+          - name: dind
+            image: docker:29-dind
+            restartPolicy: Always
+            args:
+              - dockerd
+              - --host=unix:///var/run/docker.sock
+              - --group=$(DOCKER_GROUP_GID)
+              - --registry-mirror=http://192.168.13.20:5000
+              - --insecure-registry=192.168.13.20:5000
+            env:
+              - name: DOCKER_GROUP_GID
+                value: "123"
+            securityContext:
+              privileged: true
+            startupProbe:
+              exec:
+                command: ["docker", "info"]
+              initialDelaySeconds: 0
+              failureThreshold: 24
+              periodSeconds: 5
+            # Same as the LimitRange defaults it had before. The e2e job's
+            # containers (app, PostgreSQL, stash-box) all run in here.
+            resources:
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                cpu: "2"
+                memory: 4Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: dind-sock
+                mountPath: /var/run
+              - name: dind-externals
+                mountPath: /home/runner/externals
+        # The chart takes the runner container verbatim from here (lists are
+        # replaced, not merged), so command repeats the chart default. The image
+        # is pinned so nodes don't re-check `latest` on every job; GitHub stops
+        # queueing to runners over 30 days out of date, so merge its bumps.
+        # Keep init-dind-externals on the same tag. Measured over long jobs:
+        # ~1.2 cores avg, ~1.45 peak, ~3.5Gi peak incl. page cache.
+        containers:
+          - name: runner
+            image: ghcr.io/actions/actions-runner:2.339.0
+            command: ["/home/runner/run.sh"]
+            env:
+              - name: DOCKER_HOST
+                value: unix:///var/run/docker.sock
+              - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
+                value: "120"
+            resources:
+              requests:
+                cpu: 1500m
+                memory: 2Gi
+              limits:
+                cpu: "2"
+                memory: 4Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: dind-sock
+                mountPath: /var/run
+        volumes:
+          - name: work
+            emptyDir: {}
+          - name: dind-sock
+            emptyDir: {}
+          - name: dind-externals
+            emptyDir: {}

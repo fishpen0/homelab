@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "92.10.1"
+      version: "96.9.3"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -39,15 +39,20 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 512Mi
+            memory: 1536Mi
           limits:
             cpu: 1000m
-            memory: 2Gi
+            memory: 2560Mi
 
     alertmanager:
       alertmanagerSpec:
         storage:
           volumeClaimTemplate:
+            # Applies to new PVCs only; the existing one was labeled by hand.
+            metadata:
+              labels:
+                recurring-job.longhorn.io/source: enabled
+                recurring-job.longhorn.io/backup-nightly: enabled
             spec:
               storageClassName: longhorn
               accessModes: ["ReadWriteOnce"]
@@ -81,13 +86,16 @@ spec:
         storageClassName: longhorn
         accessModes: ["ReadWriteOnce"]
         size: 5Gi
+        extraPvcLabels:
+          recurring-job.longhorn.io/source: enabled
+          recurring-job.longhorn.io/backup-nightly: enabled
       resources:
         requests:
-          cpu: 100m
-          memory: 128Mi
+          cpu: 50m
+          memory: 384Mi
         limits:
           cpu: 500m
-          memory: 512Mi
+          memory: 768Mi
       additionalDataSources:
         - name: Loki
           type: loki
@@ -120,7 +128,7 @@ spec:
     prometheus-node-exporter:
       resources:
         requests:
-          cpu: 50m
+          cpu: 10m
           memory: 32Mi
         limits:
           cpu: 200m
@@ -146,8 +154,8 @@ spec:
     prometheusOperator:
       resources:
         requests:
-          cpu: 100m
-          memory: 128Mi
+          cpu: 25m
+          memory: 96Mi
         limits:
           cpu: 500m
-          memory: 512Mi
+          memory: 256Mi

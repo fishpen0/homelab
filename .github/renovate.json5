@@ -72,6 +72,22 @@
       minimumReleaseAge: "3 days", // guard against yanked releases
     },
     {
+      description: "Minor updates: 7 day cooldown (majors get 14, below)",
+      matchUpdateTypes: ["minor"],
+      minimumReleaseAge: "7 days",
+    },
+    {
+      // Renovate only gets release dates from Docker Hub. By default an update
+      // with no date never passes its cooldown, so images and OCI charts from
+      // ghcr.io and the like would be held forever. Open a PR instead, and
+      // leave the merge to a person since the age is unknown.
+      description: "Registry images and OCI charts: PR without a known age, no automerge",
+      matchDatasources: ["docker"],
+      matchUpdateTypes: ["patch", "minor", "major"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+      automerge: false,
+    },
+    {
       // A digest bump on a mutable tag is an upstream rebuild, not a release:
       // every rebuild resets the age clock, so an age gate may never pass.
       description: "Automerge digest updates (no age gate)",
@@ -79,21 +95,6 @@
       automerge: true,
       automergeType: "branch",
       minimumReleaseAge: null,
-    },
-    {
-      // Longhorn-backed, Recreate strategy: a merge restarts the database, so
-      // check volume health first.
-      description: "Databases: manual review for digest updates",
-      matchPackageNames: ["/(^|/)postgres$/", "/(^|/)mariadb$/"],
-      matchUpdateTypes: ["digest"],
-      automerge: false,
-    },
-    {
-      description: "MariaDB: upgrade safety notes",
-      matchPackageNames: ["/(^|/)mariadb$/"],
-      prBodyNotes: [
-        "The `mariadb-upgrade-rehearsal` check upgrades a Flyway-seeded data dir from the base tag to this one on arm64. A pre-upgrade Helm hook dumps the live DB to the `grimmory-mariadb-backups` PVC before rollout, and `grimmory-mariadb-data` has daily Longhorn snapshots.",
-      ],
     },
     {
       description: "Longhorn: manual review required",
@@ -126,6 +127,7 @@
     {
       description: "Kubernetes: run upgrade-k8s, then merge (never automerge)",
       matchPackageNames: ["ghcr.io/siderolabs/kubelet"],
+      allowedVersions: "<1.38.0", // newest minor Talos 1.14 supports is 1.37; raise with Talos
       automerge: false,
       ignoreUnstable: true,
       pinDigests: false, // kubernetesVersion can't carry a digest; the regex has no currentDigest
@@ -133,7 +135,7 @@
       prBodyNotes: [
         "**Upgrade the cluster BEFORE merging** — `topf apply` would otherwise roll static pods to this version without skew checks:",
         "```bash",
-        "talosctl upgrade-k8s -n 192.168.1.10 --to {{{newVersion}}}",
+        "talosctl upgrade-k8s -n 192.168.13.10 --to {{{newVersion}}}",
         "```",
         "Check the [Talos support matrix](https://docs.siderolabs.com/talos/latest/getting-started/support-matrix) first for minor bumps.",
       ],
@@ -158,14 +160,21 @@
       groupName: "cert-manager",
     },
     {
+      // ARC's controller and scale-set charts must run the same version.
+      description: "Group ARC controller and scale set updates",
+      matchPackageNames: ["/gha-runner-scale-set/"],
+      groupName: "actions-runner-controller",
+    },
+    {
       description: "Group Flux updates",
       matchPackageNames: ["/fluxcd/", "/^ghcr\\.io\\/fluxcd\\//"],
       groupName: "flux",
     },
     {
-      description: "Flag all major version bumps for manual review",
+      description: "Flag all major version bumps for manual review, 14 day cooldown",
       matchUpdateTypes: ["major"],
       automerge: false,
+      minimumReleaseAge: "14 days",
       addLabels: ["renovate/major", "needs-review"],
     },
     {

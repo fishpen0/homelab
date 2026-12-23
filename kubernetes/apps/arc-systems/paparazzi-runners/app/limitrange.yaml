@@ -1,0 +1,19 @@
+---
+# Caps runner/dind containers so a heavy build can't starve Longhorn or the
+# control-plane components (n1-n3 are schedulable). The runner and dind
+# containers set their own resources in the HelmRelease; this covers the
+# init-dind-externals container and anything else without them.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: runner-defaults
+  namespace: arc-paparazzi
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 250m
+        memory: 512Mi
+      default:
+        cpu: "2"
+        memory: 4Gi

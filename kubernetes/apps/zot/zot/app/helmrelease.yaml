@@ -1,0 +1,143 @@
+# Pull-through cache for Docker Hub, ghcr.io, quay.io and registry.k8s.io at
+# http://192.168.13.20:5000 (plain HTTP, read-only). Talos nodes reach it
+# through talos/all/40-registry-mirrors.yaml; the CI dind sidecars through
+# --registry-mirror. Every client falls back to upstream when it is down.
+#
+# Docker Hub is served at the root because dockerd's --registry-mirror takes
+# no path; the other registries live under /<registry>/ (Talos overridePath).
+# Zot tries registries in this order and skips any whose content rule doesn't
+# match the requested path.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zot
+  namespace: zot
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: zot
+      version: "0.2.2"
+      sourceRef:
+        kind: HelmRepository
+        name: zot
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    # Renders a StatefulSet with a volumeClaimTemplate.
+    persistence: true
+    pvc:
+      create: true
+      storage: 30Gi
+      storageClassName: longhorn
+    service:
+      type: LoadBalancer
+      port: 5000
+      annotations:
+        # Fixed: Talos node configs and dind args name this address.
+        metallb.io/loadBalancerIPs: 192.168.13.20
+    # Zot walks its whole store before it listens (metaDB for search and
+    # retention). The default ~35s allowance would crash-loop it once the
+    # cache is large, and fallback would hide that. ~5 minutes.
+    startupProbe:
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      failureThreshold: 30
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+    # The chart ships a default config.json here, which it refuses alongside
+    # `config`; null drops it.
+    configFiles:
+      config.json: null
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: false # see servicemonitor.yaml
+    config:
+      distSpecVersion: 1.1.1
+      storage:
+        rootDirectory: /var/lib/registry
+        dedupe: true
+        gc: true
+        gcDelay: 1h
+        gcInterval: 24h
+        # Cached images not pulled for 30 days are dropped; the next pull
+        # fetches them again.
+        retention:
+          delay: 24h
+          policies:
+            - repositories: ["**"]
+              deleteUntagged: true
+              keepTags:
+                - patterns: [".*"]
+                  pulledWithin: 720h
+              keepUntagged:
+                pulledWithin: 720h
+      http:
+        address: 0.0.0.0
+        port: "5000"
+        # Accept Docker-format images and keep their upstream digests.
+        compat: [docker2s2]
+        accessControl:
+          repositories:
+            "**":
+              anonymousPolicy: [read]
+          # Prometheus scrapes without credentials.
+          metrics:
+            anonymousPolicy: [read]
+      log:
+        level: info
+      extensions:
+        sync:
+          enable: true
+          registries:
+            - urls: [https://ghcr.io]
+              onDemand: true
+              tlsVerify: true
+              manifestCheckInterval: 1h
+              manifestCheckTimeout: 10s
+              content:
+                - prefix: "**"
+                  destination: /ghcr.io
+            - urls: [https://quay.io]
+              onDemand: true
+              tlsVerify: true
+              manifestCheckInterval: 1h
+              manifestCheckTimeout: 10s
+              content:
+                - prefix: "**"
+                  destination: /quay.io
+            - urls: [https://registry.k8s.io]
+              onDemand: true
+              tlsVerify: true
+              manifestCheckInterval: 1h
+              manifestCheckTimeout: 10s
+              content:
+                - prefix: "**"
+                  destination: /registry.k8s.io
+            # Last, at the root. The excludes keep a failed lookup for another
+            # registry from falling through to Docker Hub.
+            - urls: [https://registry-1.docker.io]
+              onDemand: true
+              tlsVerify: true
+              manifestCheckInterval: 1h
+              manifestCheckTimeout: 10s
+              content:
+                - prefix: "**"
+              exclude: ["ghcr.io/**", "quay.io/**", "registry.k8s.io/**"]
+        # The web UI needs search; CVE scanning (search.cve) stays off.
+        search:
+          enable: true
+        ui:
+          enable: true
+        metrics:
+          enable: true
+          prometheus:
+            path: /metrics

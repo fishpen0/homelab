@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: kubelet-csr-approver
-      version: "1.2.15"
+      version: "1.2.16"
       sourceRef:
         kind: HelmRepository
         name: kubelet-csr-approver
@@ -18,11 +18,9 @@ spec:
     createNamespace: true
   values:
     providerRegex: "^(n1|n2|n3|n4)$"
+    # Talos host DNS on the CoreDNS nodes answers its own hostname with its
+    # pod-network (flannel/cni0) addresses too, so the DNS cross-check denies
+    # those nodes' serving CSRs. Regex, node-username and IP-prefix checks still apply.
+    bypassDnsResolution: true
     providerIpPrefixes:
-      - "192.168.1.0/24"
-      - "fdd7:ad7c:fa:4181::/64"
-      - "fe80::/10"
-      # ISP-assigned IPv6 prefix. Whitelisted at /48 because the /64 within can
-      # rotate; the /48 delegation is comparatively stable on AT&T fiber. See
-      # TODO/ipv6-stability.md for the proper fix.
-      - "2600:1700:89c2::/48"
+      - "192.168.13.0/24"

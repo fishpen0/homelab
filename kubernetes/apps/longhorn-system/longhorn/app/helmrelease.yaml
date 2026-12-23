@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: longhorn
-      version: "1.13.0"
+      version: "1.13.1"
       sourceRef:
         kind: HelmRepository
         name: longhorn
@@ -38,6 +38,11 @@ spec:
       v2DataEngine: true
       # Monitoring
       defaultDataPath: /var/mnt/longhorn
+    # Versity S3 gateway on Unraid; the bucket is the Backup/longhorn folder.
+    # The secret comes from longhorn-config.
+    defaultBackupStore:
+      backupTarget: s3://longhorn@us-east-1/
+      backupTargetCredentialSecret: longhorn-backup-s3
     persistence:
       defaultClassReplicaCount: 2
       defaultClass: true
@@ -47,7 +52,3 @@ spec:
       resizerReplicaCount: 2
       snapshotterReplicaCount: 2
       kubeletRootDir: /var/lib/kubelet
-    # Priority class for critical components
-    priorityClass:
-      create: true
-      value: 1000000

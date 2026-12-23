@@ -1,0 +1,79 @@
+# Read-only pull-through cache for registry.npmjs.org, reachable at
+# http://verdaccio.verdaccio.svc.cluster.local:4873.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: verdaccio
+  namespace: verdaccio
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: verdaccio
+      version: "7.6.0"
+      sourceRef:
+        kind: HelmRepository
+        name: verdaccio
+        namespace: flux-system
+      interval: 1h
+  install:
+    createNamespace: true
+  values:
+    # The volume is ReadWriteOnce, so the old pod has to let go of it first.
+    strategy:
+      type: Recreate
+    persistence:
+      storageClass: longhorn
+      size: 20Gi
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      # A cold cache parses the full metadata of every package, some of it
+      # tens of MB, for several jobs at once.
+      limits:
+        memory: 2Gi
+    # A list, so the chart's own VERDACCIO_PORT has to be repeated. The heap
+    # ceiling sits below the memory limit.
+    extraEnvVars:
+      - name: VERDACCIO_PORT
+        value: "4873"
+      - name: NODE_OPTIONS
+        value: --max-old-space-size=1536
+    configMap: |
+      storage: /verdaccio/storage/data
+      web:
+        enable: false
+      auth:
+        htpasswd:
+          file: /verdaccio/storage/htpasswd
+          # No sign-up, so no user can ever satisfy `publish` below.
+          max_users: -1
+      uplinks:
+        npmjs:
+          url: https://registry.npmjs.org/
+          # npm has stalled from this network before. `timeout` covers a whole
+          # request, including the download and any wait for a free socket.
+          timeout: 120s
+          # With the default retry of 2 this never trips, so a stall cannot
+          # lock npm out for later installs (the defaults would, for 5 minutes).
+          max_fails: 5
+          fail_timeout: 30s
+          agent_options:
+            keepAlive: true
+            maxSockets: 120
+            maxFreeSockets: 10
+      packages:
+        '@*/*':
+          access: $all
+          publish: $authenticated
+          proxy: npmjs
+        '**':
+          access: $all
+          publish: $authenticated
+          proxy: npmjs
+      middlewares:
+        audit:
+          enabled: true
+      log: {type: stdout, format: pretty, level: http}

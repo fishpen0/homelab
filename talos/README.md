@@ -21,12 +21,12 @@ directory. `*.yaml.tpl` files are Go templates (`.Node.Host`, `.Node.IP`,
 
 | Host | IP | Role |
 |---|---|---|
-| n1 | 192.168.1.234 | control-plane |
-| n2 | 192.168.1.235 | control-plane |
-| n3 | 192.168.1.236 | control-plane |
-| n4 | 192.168.1.233 | worker |
+| n1 | 192.168.13.11 | control-plane |
+| n2 | 192.168.13.12 | control-plane |
+| n3 | 192.168.13.13 | control-plane |
+| n4 | 192.168.13.14 | worker |
 
-API endpoint: `https://192.168.1.10:6443` (Talos VIP on the control planes).
+API endpoint: `https://192.168.13.10:6443` (Talos VIP on the control planes).
 
 ## Common commands
 
@@ -40,5 +40,5 @@ topf kubeconfig          # admin kubeconfig
 topf talosconfig         # talosctl client config
 ```
 
-Kubernetes upgrades go through `talosctl upgrade-k8s -n 192.168.1.10 --to <version>`
+Kubernetes upgrades go through `talosctl upgrade-k8s -n 192.168.13.10 --to <version>`
 first; bump `kubernetesVersion` in `topf.yaml` afterwards.

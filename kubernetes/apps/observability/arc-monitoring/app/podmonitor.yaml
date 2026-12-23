@@ -1,0 +1,29 @@
+---
+# Scrapes the ARC controller and every scale set listener (both run in
+# arc-systems). Metrics are switched on in
+# ../../../arc-systems/arc-controller/app/helmrelease.yaml.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: arc
+  namespace: arc-systems
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/part-of
+        operator: In
+        values:
+          - gha-rs-controller
+          - gha-runner-scale-set
+  # Listener job metrics don't name their scale set; the dashboard filters on
+  # these pod labels.
+  podTargetLabels:
+    - actions.github.com/scale-set-name
+    - actions.github.com/scale-set-namespace
+  podMetricsEndpoints:
+    - port: metrics
+      # ARC's own `namespace` label (the runners' namespace) must win over the
+      # scrape target's (arc-systems).
+      honorLabels: true

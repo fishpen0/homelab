@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: paparazzi-runners
+  namespace: flux-system
+spec:
+  interval: 10m0s
+  path: ./kubernetes/apps/arc-systems/paparazzi-runners/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: flux-system
+    - name: helm-repositories
+    - name: arc-controller
+    - name: external-secrets-config
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: paparazzi-runners
+      namespace: arc-paparazzi

@@ -1,0 +1,8 @@
+# Pin etcd's advertised peer address to the node LAN so an extra address on a
+# node (VIP, SLAAC ULA, a second subnet) can't become its peer URL. Talos
+# rewrites member peer URLs to match, but only while etcd has quorum: to
+# renumber, dual-home the nodes first (see the 2026-12 move to 192.168.13.0/24).
+cluster:
+  etcd:
+    advertisedSubnets:
+      - 192.168.13.0/24

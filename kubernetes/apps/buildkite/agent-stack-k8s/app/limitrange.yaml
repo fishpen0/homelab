@@ -1,0 +1,18 @@
+---
+# Defaults for containers the stack adds to every job pod (agent, checkout,
+# copy-agent) and for sidecars a step adds without resources. Command
+# containers get their resources from the controller's default resource class.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: job-defaults
+  namespace: buildkite
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      default:
+        cpu: "1"
+        memory: 1Gi

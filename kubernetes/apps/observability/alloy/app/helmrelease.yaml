@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: alloy
-      version: "1.13.1"
+      version: "1.17.0"
       sourceRef:
         kind: HelmRepository
         name: grafana
@@ -18,12 +18,26 @@ spec:
     createNamespace: true
   values:
     alloy:
+      # Must live under alloy.* (top-level `resources` is not a chart value and was ignored).
+      resources:
+        requests:
+          cpu: 25m
+          memory: 320Mi
+        limits:
+          cpu: 200m
+          memory: 512Mi
       configMap:
         create: true
         content: |
-          // Discover Kubernetes pod logs
+          // Discover pods on this node only: this is a DaemonSet, so without the
+          // selector every replica would tail the whole cluster.
           discovery.kubernetes "pods" {
             role = "pod"
+
+            selectors {
+              role  = "pod"
+              field = "spec.nodeName=" + sys.env("HOSTNAME")
+            }
           }
 
           // Relabel to extract log metadata
@@ -68,17 +82,9 @@ spec:
 
     controller:
       type: daemonset
-
-    tolerations:
-      - operator: Exists
-
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-      limits:
-        cpu: 200m
-        memory: 256Mi
+      # Collect logs from every node, including tainted ones.
+      tolerations:
+        - operator: Exists
 
     rbac:
       create: true
