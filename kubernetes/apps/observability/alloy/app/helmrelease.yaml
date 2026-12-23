@@ -76,9 +76,9 @@ spec:
 
     controller:
       type: daemonset
-
-    tolerations:
-      - operator: Exists
+      # Collect logs from every node, including tainted ones.
+      tolerations:
+        - operator: Exists
 
     rbac:
       create: true

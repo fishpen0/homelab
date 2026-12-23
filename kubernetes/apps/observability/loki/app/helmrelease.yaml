@@ -79,9 +79,6 @@ spec:
     minio:
       enabled: false
 
-    grafana:
-      enabled: false
-
     gateway:
       enabled: false
 
