@@ -97,6 +97,15 @@
       minimumReleaseAge: null,
     },
     {
+      // Unlike an image rebuild, a new digest on a released chart version means
+      // someone re-pushed it. Look before deploying.
+      description: "Chart digest changes: manual review",
+      matchDepTypes: ["HelmChart"],
+      matchUpdateTypes: ["digest"],
+      automerge: false,
+      addLabels: ["needs-review"],
+    },
+    {
       description: "Longhorn: manual review required",
       matchPackageNames: ["longhorn"],
       automerge: false,
@@ -130,6 +139,7 @@
       allowedVersions: "<1.38.0", // newest minor Talos 1.14 supports is 1.37; raise with Talos
       automerge: false,
       ignoreUnstable: true,
+      pinDigests: false, // kubernetesVersion can't carry a digest; the regex has no currentDigest
       addLabels: ["renovate/kubernetes", "needs-review"],
       prBodyNotes: [
         "**Upgrade the cluster BEFORE merging** — `topf apply` would otherwise roll static pods to this version without skew checks:",
