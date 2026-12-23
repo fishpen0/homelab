@@ -52,7 +52,3 @@ spec:
       resizerReplicaCount: 2
       snapshotterReplicaCount: 2
       kubeletRootDir: /var/lib/kubelet
-    # Priority class for critical components
-    priorityClass:
-      create: true
-      value: 1000000
