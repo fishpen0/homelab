@@ -50,7 +50,7 @@ spec:
         initContainers:
           # Copies the runner's externals for the dind sidecar to mount.
           - name: init-dind-externals
-            image: ghcr.io/actions/actions-runner:2.339.0
+            image: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
             command: ["cp"]
             args: ["-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
             volumeMounts:
@@ -102,7 +102,7 @@ spec:
         # ~1.2 cores avg, ~1.45 peak, ~3.5Gi peak incl. page cache.
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:2.339.0
+            image: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
             command: ["/home/runner/run.sh"]
             env:
               - name: DOCKER_HOST
