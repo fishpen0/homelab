@@ -16,6 +16,8 @@ spec:
   # `suspend: true`.
   discoveryFilters:
     - paparazzi-app/wire
+    - paparazzi-app/paparazzi
+    - paparazzi-app/plugins
   githubAppReference:
     secretName: renovate-paparazzi-github-app
     appIdSecretKey: APP_ID
