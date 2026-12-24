@@ -187,6 +187,12 @@
       addLabels: ["renovate/major", "needs-review"],
     },
     {
+      description: "Renovate's own image: weekly, it releases several times a day",
+      matchPackageNames: ["ghcr.io/renovatebot/renovate"],
+      schedule: ["before 6am on monday"],
+      updateNotScheduled: false,
+    },
+    {
       // Keep last: something outside this file (Mend-hosted config) was
       // holding non-patch updates behind dependency dashboard approval.
       description: "Never hold updates for dashboard approval",

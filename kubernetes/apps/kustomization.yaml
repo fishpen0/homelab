@@ -11,6 +11,7 @@ resources:
   - longhorn-system
   - metallb-system
   - observability
+  - renovate-operator
   - tailscale
   - verdaccio
   - zot

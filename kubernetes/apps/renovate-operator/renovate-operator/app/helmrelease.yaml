@@ -1,0 +1,51 @@
+# Runs Renovate as Kubernetes jobs. What it runs on is the RenovateJob in
+# ../../renovate-operator-config.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: renovate-operator
+  namespace: renovate-operator
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: renovate-operator
+    namespace: flux-system
+  install:
+    createNamespace: true
+  values:
+    fullnameOverride: renovate-operator
+    # By default it may read and write Secrets and create pods in every
+    # namespace. All RenovateJobs live in its own.
+    rbac:
+      ownNamespaceOnly: true
+    config:
+      # Kept forever by default, which adds up with hourly runs.
+      jobTTLSecondsAfterFinished: 86400
+      logStorage:
+        mode: memory
+    # No login: anyone on the tailnet, and any pod in the cluster, can read
+    # logs and start runs.
+    ingress:
+      enabled: true
+      ingressClassName: tailscale
+      host: renovate
+      tls:
+        - hosts:
+            - renovate
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+        labels:
+          release: kube-prometheus-stack
+      dashboard:
+        enabled: true
+        namespace: observability
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
