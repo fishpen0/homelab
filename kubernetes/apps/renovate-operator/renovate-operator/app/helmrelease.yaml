@@ -25,7 +25,8 @@ spec:
       jobTTLSecondsAfterFinished: 86400
       logStorage:
         mode: memory
-    # No login: anyone on the tailnet can read logs and start runs.
+    # No login: anyone on the tailnet, and any pod in the cluster, can read
+    # logs and start runs.
     ingress:
       enabled: true
       ingressClassName: tailscale

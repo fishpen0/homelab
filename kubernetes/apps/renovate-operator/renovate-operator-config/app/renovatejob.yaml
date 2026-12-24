@@ -11,7 +11,9 @@ spec:
   provider:
     name: github
   # Exact repositories only. Remove a repository from the Mend-hosted app
-  # before adding it here: two bots must never share one.
+  # before adding it here: two bots must never share one. Never leave this
+  # empty: that means every repository the App can see. To stop all runs, set
+  # `suspend: true`.
   discoveryFilters:
     - paparazzi-app/wire
   githubAppReference:
