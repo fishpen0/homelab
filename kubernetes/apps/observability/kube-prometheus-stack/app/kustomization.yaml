@@ -5,3 +5,12 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - externalsecret.yaml
+configMapGenerator:
+  - name: runner-fleet-dashboard
+    namespace: observability
+    files:
+      - runner-fleet.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"

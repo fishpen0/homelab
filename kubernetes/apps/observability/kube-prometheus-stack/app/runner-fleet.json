@@ -1,0 +1,1919 @@
+{
+  "uid": "ci-runner-fleet",
+  "title": "CI Runner Fleet",
+  "tags": [
+    "ci",
+    "arc",
+    "buildkite"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "templating": {
+    "list": [
+      {
+        "name": "runner",
+        "label": "Runner type",
+        "type": "custom",
+        "query": "ARC : arc-paparazzi,Buildkite : buildkite",
+        "includeAll": true,
+        "allValue": "arc-paparazzi|buildkite",
+        "multi": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [
+          {
+            "text": "All",
+            "value": "$__all",
+            "selected": true
+          },
+          {
+            "text": "ARC",
+            "value": "arc-paparazzi",
+            "selected": false
+          },
+          {
+            "text": "Buildkite",
+            "value": "buildkite",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Local fleet \u00b7 paparazzi-runners / kubernetes",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "title": "Running jobs",
+      "type": "stat",
+      "description": "Local jobs only. ARC uses gha_max_runners. Buildkite uses the kubernetes queue and max-in-flight = 8 from agent-stack-k8s. Running jobs exclude pods still starting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_running_jobs{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(buildkite_queues_running_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"})",
+          "legendFormat": "Buildkite",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^ARC($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Buildkite($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 3,
+      "title": "Idle runners / agents",
+      "type": "stat",
+      "description": "Local jobs only. ARC uses gha_max_runners. Buildkite uses the kubernetes queue and max-in-flight = 8 from agent-stack-k8s. Running jobs exclude pods still starting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_idle_runners{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(buildkite_queues_idle_agent_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"})",
+          "legendFormat": "Buildkite",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^ARC($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Buildkite($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 4,
+      "title": "Running / limit",
+      "type": "stat",
+      "description": "Local jobs only. ARC uses gha_max_runners. Buildkite uses the kubernetes queue and max-in-flight = 8 from agent-stack-k8s. Running jobs exclude pods still starting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(gha_running_jobs{namespace=~\"${runner:regex}\"}) / sum(gha_max_runners{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "100 * sum(buildkite_queues_running_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) / 8",
+          "legendFormat": "Buildkite",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^ARC($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Buildkite($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 5,
+      "title": "Backlog signals",
+      "type": "stat",
+      "description": "Pending ARC pods and scheduled Buildkite jobs are separate signals. Neither measures elapsed queue time.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_controller_pending_ephemeral_runners{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC \u00b7 pending runners",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(buildkite_queues_scheduled_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"})",
+          "legendFormat": "Buildkite \u00b7 scheduled",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 6,
+      "title": "Running jobs / configured limit",
+      "type": "timeseries",
+      "description": "Local jobs only. ARC uses gha_max_runners. Buildkite uses the kubernetes queue and max-in-flight = 8 from agent-stack-k8s. Running jobs exclude pods still starting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(gha_running_jobs{namespace=~\"${runner:regex}\"}) / sum(gha_max_runners{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "100 * sum(buildkite_queues_running_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) / 8",
+          "legendFormat": "Buildkite",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^ARC($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Buildkite($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Demand & provisioning",
+      "type": "timeseries",
+      "description": "Waiting jobs may have unmet dependencies. Scheduled jobs are reported separately.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(gha_assigned_jobs{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC assigned",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(gha_controller_pending_ephemeral_runners{namespace=~\"${runner:regex}\"})",
+          "legendFormat": "ARC pending",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(buildkite_queues_scheduled_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"})",
+          "legendFormat": "Buildkite scheduled",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(buildkite_queues_waiting_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"})",
+          "legendFormat": "Buildkite waiting",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Capacity pressure \u00b7 minutes in trailing hour",
+      "type": "timeseries",
+      "description": "One-minute samples. Overlap compares both platforms in All mode. A free runner slot does not imply the other platform can schedule there.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum_over_time((sum(gha_running_jobs{namespace=~\"${runner:regex}\"}) >= bool sum(gha_max_runners{namespace=~\"${runner:regex}\"}))[1h:1m])",
+          "legendFormat": "ARC at limit",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum_over_time(((sum(buildkite_queues_running_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) >= bool 8) * (sum(buildkite_queues_scheduled_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) > bool 0))[1h:1m])",
+          "legendFormat": "Buildkite at limit with scheduled jobs",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum_over_time((((sum(buildkite_queues_running_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) >= bool 8) * (sum(buildkite_queues_scheduled_jobs_count{queue=\"kubernetes\",namespace=~\"${runner:regex}\"}) > bool 0)) * (sum(gha_running_jobs{namespace=~\"${runner:regex}\"}) < bool sum(gha_max_runners{namespace=~\"${runner:regex}\"})))[1h:1m])",
+          "legendFormat": "Of those, ARC below limit",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Completions \u00b7 trailing hour",
+      "type": "timeseries",
+      "description": "ARC counter increase is extrapolated. Buildkite counts observed job pods by completion timestamp, including failures and retries. Short-lived pods may be missed. Empty results mean no observations.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(gha_completed_jobs_total{actions_github_com_scale_set_namespace=\"arc-paparazzi\",actions_github_com_scale_set_namespace=~\"${runner:regex}\"}[1h]))",
+          "legendFormat": "ARC",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "count((last_over_time(kube_pod_completion_time{namespace=\"buildkite\",namespace=~\"${runner:regex}\"}[1h]) > time() - 3600) and on(namespace,pod) last_over_time(kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}[1h]))",
+          "legendFormat": "Buildkite",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^ARC($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Buildkite($| \u00b7)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Pod creation to ready \u00b7 trailing hour",
+      "type": "timeseries",
+      "description": "Readiness proxy for provisioning overhead. Includes warm runners. Excludes pods without observed readiness. Does not measure CI queue time.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "quantile by(namespace) (0.5, ((last_over_time(kube_pod_status_ready_time{namespace=~\"${runner:regex}\"}[1h]) - last_over_time(kube_pod_created{namespace=~\"${runner:regex}\"}[1h])) >= 0) and on(namespace,pod) (last_over_time(kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}[1h]) and on(namespace,pod) (last_over_time(kube_pod_status_ready_time{namespace=~\"${runner:regex}\"}[1h]) > time()-3600)))",
+          "legendFormat": "p50 \u00b7 {{namespace}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "quantile by(namespace) (0.95, ((last_over_time(kube_pod_status_ready_time{namespace=~\"${runner:regex}\"}[1h]) - last_over_time(kube_pod_created{namespace=~\"${runner:regex}\"}[1h])) >= 0) and on(namespace,pod) (last_over_time(kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}[1h]) and on(namespace,pod) (last_over_time(kube_pod_status_ready_time{namespace=~\"${runner:regex}\"}[1h]) > time()-3600)))",
+          "legendFormat": "p95 \u00b7 {{namespace}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Resource efficiency & placement",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 12,
+      "title": "CPU used / requested",
+      "type": "timeseries",
+      "description": "Aggregate CPU cores divided by requests for runner pods, including sidecars. Can exceed 100%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by(namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"${runner:regex}\",container!=\"\",container!=\"POD\"}[$__rate_interval]) and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}) / (sum by(namespace) (kube_pod_container_resource_requests{namespace=~\"${runner:regex}\",resource=\"cpu\"} and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}) > 0)",
+          "legendFormat": "{{namespace}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Memory used / requested",
+      "type": "timeseries",
+      "description": "Aggregate working set bytes divided by requests for runner pods, including sidecars. Can exceed 100%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by(namespace) (container_memory_working_set_bytes{namespace=~\"${runner:regex}\",container!=\"\",container!=\"POD\"} and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}) / (sum by(namespace) (kube_pod_container_resource_requests{namespace=~\"${runner:regex}\",resource=\"memory\"} and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"}) > 0)",
+          "legendFormat": "{{namespace}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Distinct runner pods by node",
+      "type": "bargauge",
+      "description": "Pods observed over the selected time range. Includes warm runners. Counts placement, not actual compute load.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by(node,namespace) (max by(namespace,pod,node) (last_over_time(kube_pod_info{namespace=~\"${runner:regex}\",node!=\"\",created_by_kind=~\"EphemeralRunner|Job\"}[$__range])))",
+          "legendFormat": "{{node}} \u00b7 {{namespace}}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 15,
+      "title": "Peak container working set",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(namespace) (container_memory_working_set_bytes{namespace=~\"${runner:regex}\",container!=\"\",container!=\"POD\"} and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"})",
+          "legendFormat": "{{namespace}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Container I/O",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace) (rate(container_fs_reads_bytes_total{namespace=~\"${runner:regex}\",container!=\"\",container!=\"POD\"}[$__rate_interval]) and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"})",
+          "legendFormat": "{{namespace}} \u00b7 reads",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(namespace) (rate(container_fs_writes_bytes_total{namespace=~\"${runner:regex}\",container!=\"\",container!=\"POD\"}[$__rate_interval]) and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"})",
+          "legendFormat": "{{namespace}} \u00b7 writes",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Pod health",
+      "type": "timeseries",
+      "description": "Last termination reason is a snapshot of observed containers, not a cumulative kill count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(namespace,phase) ((kube_pod_status_phase{namespace=~\"${runner:regex}\"} == 1) and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"})",
+          "legendFormat": "{{namespace}} \u00b7 {{phase}}",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(namespace) (kube_pod_container_status_last_terminated_reason{namespace=~\"${runner:regex}\",reason=\"OOMKilled\"} and on(namespace,pod) kube_pod_info{namespace=~\"${runner:regex}\",created_by_kind=~\"EphemeralRunner|Job\"})",
+          "legendFormat": "{{namespace}} \u00b7 last exit OOM",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "ARC \u00b7 scaling, job duration & controller",
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 19,
+          "title": "Runner state",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 53,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(gha_desired_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Desired",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(gha_registered_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Registered",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum(gha_controller_running_ephemeral_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Active",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "D",
+              "expr": "sum(gha_idle_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Idle",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "E",
+              "expr": "sum(gha_controller_failed_ephemeral_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Failed",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "F",
+              "expr": "sum(gha_busy_runners{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Busy",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 20,
+          "title": "Job duration \u00b7 trailing hour",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 53,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.5, sum by(le) (rate(gha_job_startup_duration_seconds_bucket{actions_github_com_scale_set_namespace=\"arc-paparazzi\",actions_github_com_scale_set_namespace=~\"${runner:regex}\"}[1h])))",
+              "legendFormat": "startup p50",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "histogram_quantile(0.95, sum by(le) (rate(gha_job_startup_duration_seconds_bucket{actions_github_com_scale_set_namespace=\"arc-paparazzi\",actions_github_com_scale_set_namespace=~\"${runner:regex}\"}[1h])))",
+              "legendFormat": "startup p95",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "histogram_quantile(0.5, sum by(le) (rate(gha_job_execution_duration_seconds_bucket{actions_github_com_scale_set_namespace=\"arc-paparazzi\",actions_github_com_scale_set_namespace=~\"${runner:regex}\"}[1h])))",
+              "legendFormat": "execution p50",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "D",
+              "expr": "histogram_quantile(0.95, sum by(le) (rate(gha_job_execution_duration_seconds_bucket{actions_github_com_scale_set_namespace=\"arc-paparazzi\",actions_github_com_scale_set_namespace=~\"${runner:regex}\"}[1h])))",
+              "legendFormat": "execution p95",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 21,
+          "title": "Controller health",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 61,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(gha_controller_running_listeners{namespace=\"arc-systems\"}) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Listeners",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(workqueue_depth{job=\"arc-systems/arc\"}) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Workqueue depth",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum(controller_runtime_active_workers{job=\"arc-systems/arc\"}) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Active workers",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "D",
+              "expr": "sum(increase(controller_runtime_reconcile_errors_total{job=\"arc-systems/arc\"}[5m])) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Errors \u00b7 5m",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 22,
+          "title": "Mean controller latency",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 61,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(controller_runtime_reconcile_time_seconds_sum{job=\"arc-systems/arc\"}[5m])) / sum(rate(controller_runtime_reconcile_time_seconds_count{job=\"arc-systems/arc\"}[5m])) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Reconcile",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(rate(workqueue_queue_duration_seconds_sum{job=\"arc-systems/arc\"}[5m])) / sum(rate(workqueue_queue_duration_seconds_count{job=\"arc-systems/arc\"}[5m])) and on() max(kube_namespace_status_phase{namespace=\"arc-paparazzi\",namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Workqueue",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "row",
+      "title": "Buildkite \u00b7 Default cluster including hosted queues",
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 24,
+          "title": "Agents",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(buildkite_total_total_agent_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Total",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(buildkite_total_busy_agent_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Busy",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum(buildkite_total_idle_agent_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Idle",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 25,
+          "title": "Jobs",
+          "type": "timeseries",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(buildkite_total_scheduled_jobs_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Scheduled",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum(buildkite_total_waiting_jobs_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Waiting",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum(buildkite_total_running_jobs_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Running",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "D",
+              "expr": "sum(buildkite_total_unfinished_jobs_count{namespace=~\"${runner:regex}\"})",
+              "legendFormat": "Unfinished",
+              "instant": false,
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "spanNulls": false,
+                "lineInterpolation": "stepAfter"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 26,
+          "title": "Agents by queue",
+          "type": "bargauge",
+          "description": "Only positive counts are shown. Includes hosted queues.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 78,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(queue) (buildkite_queues_busy_agent_count{namespace=~\"${runner:regex}\"}) > 0",
+              "legendFormat": "{{queue}} \u00b7 busy",
+              "instant": true,
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum by(queue) (buildkite_queues_idle_agent_count{namespace=~\"${runner:regex}\"}) > 0",
+              "legendFormat": "{{queue}} \u00b7 idle",
+              "instant": true,
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "colorMode": "value",
+            "graphMode": "none",
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        },
+        {
+          "id": 27,
+          "title": "Jobs by queue",
+          "type": "bargauge",
+          "description": "Only positive counts are shown. Includes hosted queues.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 78,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by(queue) (buildkite_queues_running_jobs_count{namespace=~\"${runner:regex}\"}) > 0",
+              "legendFormat": "{{queue}} \u00b7 running",
+              "instant": true,
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum by(queue) (buildkite_queues_scheduled_jobs_count{namespace=~\"${runner:regex}\"}) > 0",
+              "legendFormat": "{{queue}} \u00b7 scheduled",
+              "instant": true,
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum by(queue) (buildkite_queues_waiting_jobs_count{namespace=~\"${runner:regex}\"}) > 0",
+              "legendFormat": "{{queue}} \u00b7 waiting",
+              "instant": true,
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "colorMode": "value",
+            "graphMode": "none",
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true
+          }
+        }
+      ]
+    }
+  ]
+}
