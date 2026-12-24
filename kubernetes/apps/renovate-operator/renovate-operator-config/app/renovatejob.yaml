@@ -1,0 +1,38 @@
+---
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: paparazzi
+  namespace: renovate-operator
+spec:
+  schedule: "0 * * * *"
+  parallelism: 1
+  image: ghcr.io/renovatebot/renovate:45.51.0@sha256:0e5df769fac0af59861dea49322011caf1fbb52782e45202c541eaf1490645a2
+  provider:
+    name: github
+  # Exact repositories only. Remove a repository from the Mend-hosted app
+  # before adding it here: two bots must never share one.
+  discoveryFilters:
+    - paparazzi-app/wire
+  githubAppReference:
+    secretName: renovate-paparazzi-github-app
+    appIdSecretKey: APP_ID
+    installationIdSecretKey: INSTALL_ID
+    pemSecretKey: PEM
+  renovateConfig:
+    fileName: config.json
+    inline: |
+      {
+        "onboarding": false,
+        "requireConfig": "required"
+      }
+  extraEnv:
+    # Removed at the first cutover.
+    - name: RENOVATE_DRY_RUN
+      value: full
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 4Gi
