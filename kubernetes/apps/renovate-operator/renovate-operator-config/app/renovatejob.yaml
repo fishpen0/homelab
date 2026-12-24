@@ -28,10 +28,6 @@ spec:
         "onboarding": false,
         "requireConfig": "required"
       }
-  extraEnv:
-    # Removed at the first cutover.
-    - name: RENOVATE_DRY_RUN
-      value: full
   resources:
     requests:
       cpu: 250m
