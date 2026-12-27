@@ -18,17 +18,36 @@ spec:
     - paparazzi-app/wire
     - paparazzi-app/paparazzi
     - paparazzi-app/plugins
+    - paparazzi-app/browser-extension
   githubAppReference:
     secretName: renovate-paparazzi-github-app
     appIdSecretKey: APP_ID
     installationIdSecretKey: INSTALL_ID
     pemSecretKey: PEM
+  extraEnv:
+    - name: RENOVATE_SECRETS
+      valueFrom:
+        secretKeyRef:
+          name: renovate-paparazzi-releases
+          key: RENOVATE_SECRETS
+  # allowedCommands: the only commands a repository's renovate.json may run.
+  # Keep each pattern anchored at both ends. customEnvVariables reach every
+  # command Renovate starts, its own installs included, so the token must stay
+  # read-only and allowScripts must stay off.
   renovateConfig:
     fileName: config.json
     inline: |
       {
         "onboarding": false,
-        "requireConfig": "required"
+        "requireConfig": "required",
+        "allowedCommands": [
+          "^node scripts/sync-wire\\.mjs --release v\\d+\\.\\d+\\.\\d+$",
+          "^node scripts/sync-official\\.mjs --release official-v\\d+\\.\\d+\\.\\d+$",
+          "^node scripts/sync-vendor\\.mjs --release (?:protocol|plugin-sdk)-v\\d+\\.\\d+\\.\\d+$"
+        ],
+        "customEnvVariables": {
+          "PAPARAZZI_RELEASES_TOKEN": "{{ secrets.PAPARAZZI_RELEASES_TOKEN }}"
+        }
       }
   resources:
     requests:
