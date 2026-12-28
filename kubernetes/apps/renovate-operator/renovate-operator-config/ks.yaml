@@ -23,7 +23,3 @@ spec:
       kind: ExternalSecret
       name: renovate-paparazzi-github-app
       namespace: renovate-operator
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: renovate-paparazzi-releases
-      namespace: renovate-operator
