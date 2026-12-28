@@ -18,6 +18,7 @@ spec:
     - paparazzi-app/wire
     - paparazzi-app/paparazzi
     - paparazzi-app/plugins
+    - paparazzi-app/browser-extension
   githubAppReference:
     secretName: renovate-paparazzi-github-app
     appIdSecretKey: APP_ID
