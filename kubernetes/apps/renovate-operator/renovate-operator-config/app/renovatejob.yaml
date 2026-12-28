@@ -24,12 +24,22 @@ spec:
     appIdSecretKey: APP_ID
     installationIdSecretKey: INSTALL_ID
     pemSecretKey: PEM
+  # The host rule lets Renovate reach the private registry (Verdaccio) on its LAN
+  # address, which the repositories' .npmrc files name. A future major version of
+  # Renovate refuses private addresses that no rule allows.
   renovateConfig:
     fileName: config.json
     inline: |
       {
         "onboarding": false,
-        "requireConfig": "required"
+        "requireConfig": "required",
+        "hostRules": [
+          {
+            "hostType": "npm",
+            "matchHost": "http://192.168.13.21:4873",
+            "allowInternal": true
+          }
+        ]
       }
   resources:
     requests:
