@@ -7,7 +7,7 @@ metadata:
 spec:
   schedule: "0 * * * *"
   parallelism: 1
-  image: ghcr.io/renovatebot/renovate:45.51.0@sha256:0e5df769fac0af59861dea49322011caf1fbb52782e45202c541eaf1490645a2
+  image: ghcr.io/renovatebot/renovate:45.56.4@sha256:0e9dfdb02801fad78ece5428d79473af4e816fa5c5c3efff22edd5a0a2d45564
   provider:
     name: github
   # Exact repositories only. Remove a repository from the Mend-hosted app
