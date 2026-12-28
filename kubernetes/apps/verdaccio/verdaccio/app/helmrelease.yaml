@@ -1,5 +1,13 @@
-# Read-only pull-through cache for registry.npmjs.org, reachable at
-# http://verdaccio.verdaccio.svc.cluster.local:4873.
+# Pull-through cache for registry.npmjs.org, and the private registry for
+# @paparazzi packages. Reachable at:
+#   http://verdaccio.verdaccio.svc.cluster.local:4873  in the cluster
+#   http://192.168.13.21:4873                          on the LAN
+#   https://verdaccio.ferret-pound.ts.net              on the tailnet
+#
+# Reading needs no login, so never expose it beyond those networks. Publish
+# from inside the cluster or over the tailnet: the LAN address is plain HTTP.
+# Publishing takes a token, not the password; PUT the password to
+# /-/user/org.couchdb.user:paparazzi-release to get one.
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -23,6 +31,12 @@ spec:
     # The volume is ReadWriteOnce, so the old pod has to let go of it first.
     strategy:
       type: Recreate
+    service:
+      type: LoadBalancer
+      annotations:
+        metallb.io/loadBalancerIPs: 192.168.13.21
+    secrets:
+      existingSecretHtpasswd: verdaccio-htpasswd
     persistence:
       storageClass: longhorn
       size: 20Gi
@@ -48,7 +62,7 @@ spec:
       auth:
         htpasswd:
           file: /verdaccio/storage/htpasswd
-          # No sign-up, so no user can ever satisfy `publish` below.
+          # No sign-up. The one user comes from externalsecret.yaml.
           max_users: -1
       uplinks:
         npmjs:
@@ -64,14 +78,23 @@ spec:
             keepAlive: true
             maxSockets: 120
             maxFreeSockets: 10
+      # The first match wins. An empty `publish` list means nobody.
       packages:
+        # No `proxy`: a name missing here must not be looked up on npm, where
+        # a stranger could have taken it.
+        '@paparazzi/*':
+          access: $all
+          publish: paparazzi-release
+          # An empty list here falls back to `publish`, so name a user that
+          # can't exist: a published version is never deleted.
+          unpublish: nobody
         '@*/*':
           access: $all
-          publish: $authenticated
+          publish: []
           proxy: npmjs
         '**':
           access: $all
-          publish: $authenticated
+          publish: []
           proxy: npmjs
       middlewares:
         audit:
