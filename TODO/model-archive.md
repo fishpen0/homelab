@@ -65,7 +65,14 @@ Models/
 - [x] Queued Gemma 4 12B IT Q4_0 with Q8_0 projector and the historical Qwen2.5 Coder 7B Instruct four-shard checkpoint for Batch 2. Box planned 22,621,908,290 incoming bytes with 1,817,487,917,177 bytes of headroom after peak and reserve. The 510 GB flagship stays excluded pending explicit review.
 - [x] Batch 2 finished with five published selections, zero pending bytes and no errors. The full offline audit passed on 2026-12-30 at 03:16 UTC. Box confirmed 1,789,631,814,505 bytes of headroom after the planned Batch 3 peak and started Dolphin first.
 - [x] Pin [Batch 3](https://github.com/fishpen0/model-archive/blob/87c7502bb9fad7d431acb82a3faaad348e5bba6c/batch-3.md) to worker `0.4.0-87c7502`. The reviewed queue adds 65 files totaling 27,856,053,551 bytes for Dolphin, GPT-OSS, PaddleOCR, Qwen Coder base, Qwen TTS and Whisper. [Buildkite passed](https://buildkite.com/fishpen0/model-archive/builds/7).
-- [ ] After Batch 3, check all eleven selections and 60,351,330,810 payload bytes against the inventory, then review headroom before further expansion.
+- [x] Batch 3 completed with eleven selections and 60,351,330,810 payload bytes. Box confirmed the 4A queue and available headroom before switching images.
+
+### Batch 4
+
+- [x] Stage [4A](https://github.com/fishpen0/model-archive/blob/3334a11492a1e75c5e0f8154e632bd0ec65625fc/batch-4.md) with [Buildkite #8](https://buildkite.com/fishpen0/model-archive/builds/8). After Batch 3 succeeds, check that only FLUX.2 Klein 4B, SDXL Base 1.0 and Wan 2.1 T2V 1.3B are queued. They add 40,488,516,278 bytes in 50 files. The 4A image disables the two 4B entries.
+- [x] Box completed the 4A offline audit on 2026-12-30 at 04:15 UTC with 14 verified selections totaling 100,839,847,088 bytes, zero pending bytes and zero failures.
+- [x] After verification, [activate 4B](https://github.com/fishpen0/model-archive/commit/a353e9a121f881adda03492499339f879ac174f3) for Gemma 4 12B IT and Qwen3.5 9B. [Buildkite #9](https://buildkite.com/fishpen0/model-archive/builds/9) passed. The live plan matched 43,281,158,175 bytes in 25 files. Box started the first download on 2026-12-30 at 04:17 UTC.
+- [ ] Confirm the final offline audit of 16 selections totaling 144,121,005,263 bytes after acquisition.
 
 ## 6. Browse the archive on the web
 
