@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-image=model-archive:0.4.0-a353e9a
+image=model-archive:0.4.0-d662874
 root=/mnt/user/Models
 job=${1:-maintain}
 network=bridge
