@@ -9,4 +9,5 @@ resources:
   - flux-monitoring
   - longhorn-dashboard
   - unraid-dashboard
+  - model-archive-dashboard
   - arc-monitoring
