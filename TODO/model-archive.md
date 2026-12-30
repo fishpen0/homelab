@@ -67,6 +67,12 @@ Models/
 - [x] Pin [Batch 3](https://github.com/fishpen0/model-archive/blob/87c7502bb9fad7d431acb82a3faaad348e5bba6c/batch-3.md) to worker `0.4.0-87c7502`. The reviewed queue adds 65 files totaling 27,856,053,551 bytes for Dolphin, GPT-OSS, PaddleOCR, Qwen Coder base, Qwen TTS and Whisper. [Buildkite passed](https://buildkite.com/fishpen0/model-archive/builds/7).
 - [ ] After Batch 3, check all eleven selections and 60,351,330,810 payload bytes against the inventory, then review headroom before further expansion.
 
+### Batch 4
+
+- [x] Stage [4A](https://github.com/fishpen0/model-archive/blob/3334a11492a1e75c5e0f8154e632bd0ec65625fc/batch-4.md) with [Buildkite #8](https://buildkite.com/fishpen0/model-archive/builds/8). After Batch 3 succeeds, check that only FLUX.2 Klein 4B, SDXL Base 1.0 and Wan 2.1 T2V 1.3B are queued. They add 40,488,516,278 bytes in 50 files. The 4A image disables the two 4B entries.
+- [ ] Confirm 14 published selections totaling 100,839,847,088 bytes, no pending bytes and no failures in the full offline audit before enabling 4B.
+- [ ] Add the original Qwen3.5 9B and Gemma 4 12B IT publisher checkpoints. Compare the 4B plan against 43,281,158,175 bytes in 25 files. Verify 16 selections totaling 144,121,005,263 bytes after acquisition.
+
 ## 6. Browse the archive on the web
 
 - [x] Have `inventory` generate a static, read-only catalog in `reports/web/` from the latest complete inventory and audit results. Bundle assets locally so browsing works without the Hub. Display the snapshot time and keep the last good catalog if regeneration fails.
