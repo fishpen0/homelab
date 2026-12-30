@@ -84,8 +84,9 @@ Models/
 ### Batch 6
 
 - [x] Deploy [6A](https://github.com/fishpen0/model-archive/blob/753e2f497db3e23688fd53485ec7fdb1aeaaeeee/batch-6.md) after [Buildkite #12](https://buildkite.com/fishpen0/model-archive/builds/12). Box started the 80,035,129,870-byte run for DeepSeek R1 Distill Qwen 32B and Mistral 7B Instruct v0.3 at 08:52 UTC. Both Qwen4 entries remained disabled.
-- [ ] Require a full offline audit of 25 selections totaling 309,472,539,607 bytes before enabling 6B.
-- [ ] Compare the two-entry 6B queue with 147,188,513,088 bytes. Verify 27 selections totaling 456,661,052,695 bytes after acquisition.
+- [x] Box verified all 25 selections totaling 309,472,539,607 bytes offline at 12:30 UTC on 2026-12-30 with zero failures before enabling 6B.
+- [x] Deploy [6B](https://github.com/fishpen0/model-archive/commit/0e159a528c512a6c534cca8fc7895e88b1595f82) after [Buildkite #13](https://buildkite.com/fishpen0/model-archive/builds/13). Box confirmed the two Qwen4 selections totaled 147,188,513,088 bytes and started the run at 12:32 UTC.
+- [ ] Verify 27 selections totaling 456,661,052,695 bytes after acquisition.
 
 ## 6. Browse the archive on the web
 
