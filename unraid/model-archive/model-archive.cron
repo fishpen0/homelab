@@ -1,0 +1,2 @@
+37 4 * * * /bin/bash /boot/config/plugins/model-archive/maintenance.sh >/dev/null 2>&1
+*/10 * * * * /bin/bash /boot/config/plugins/model-archive/maintenance.sh restore-metrics >/dev/null 2>&1

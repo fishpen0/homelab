@@ -7,6 +7,7 @@ See [TODO/](TODO/) for individual items:
 - [BMC Fan Controller](TODO/bmc-fan-controller.md)
 - [Observability Stack](TODO/observability.md)
 - [UnRAID Monitoring](TODO/unraid-monitoring.md)
+- [Model Archive (Hugging Face → Unraid)](TODO/model-archive.md)
 - [MkDocs Site](TODO/mkdocs.md)
 - [Tailscale Terraform Provider](TODO/tailscale-tofu.md)
 - [Operational Alerts](TODO/alerts.md)

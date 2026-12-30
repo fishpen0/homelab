@@ -1,0 +1,85 @@
+# Model archive on Unraid
+
+Preserve selected open-weight models as ordinary files on Unraid. Git records what to acquire. A one-shot Python worker on `box` uses the official [`huggingface_hub` library](https://huggingface.co/docs/huggingface_hub/en/guides/download) to download pinned artifacts directly to local storage.
+
+The pilot covers acquisition, offline verification and recovery of a public GGUF. Add a searchable web catalog for individual artifacts and a Grafana dashboard for archive health. Keep model files local to Unraid. Distribution and inference remain out of scope.
+
+## 1. Define the catalog and lock format
+
+See the [34 model selections and rationale](../unraid/model-archive/models.md) for priorities, variants and budget. The inventory is a shortlist. Review the exact files before enabling each artifact.
+
+- [x] Establish one YAML selection and matching JSON lock per artifact ID. See the [catalog workflow and schema](../unraid/model-archive/README.md).
+- [x] Seed the [Qwen pilot](https://github.com/fishpen0/model-archive/blob/580679cffc69a74ac18531552e70625328df055b/catalog/qwen35-9b-q6.yaml). The [reviewed lock](https://github.com/fishpen0/model-archive/blob/580679cffc69a74ac18531552e70625328df055b/locks/qwen35-9b-q6.json) covers the Q6_K GGUF, README and parent license notice (7,458,391,584 bytes total).
+- [x] Review the conversion card and pin its linked Apache 2.0 notice separately. The actual conversion input revision is unknown.
+- [x] Implement metadata-only `lock` with commit resolution, file and byte diffs, selection digest and explicit writes.
+- [x] Implement offline `check` and [tests](https://github.com/fishpen0/model-archive/blob/580679cffc69a74ac18531552e70625328df055b/test_archive.py) for IDs, paths, shard sets, multiple variants, upstream metadata and stale locks.
+- [x] Document retention labels and immutable revision policy. Activation is a separate manual step.
+
+## 2. Prepare local storage on Unraid
+
+- [x] Confirm the live mount, marker and pilot capacity on `box`. The Web Terminal showed `/mnt/user` mounted on `shfs`, the expected `homelab-model-archive-v1` marker under `/mnt/user/Models` and 30 TiB available. All ten data disks had at least 904 GiB free at setup.
+- [x] Checked the live share config before acquisition. Array-only, high-water, unrestricted disk selection, default splitting, SMB/NFS exports off. The existing minimum free space setting (`shareFloor=781193962`) exceeds the proposed 20 GB pilot floor and was left unchanged.
+- [x] Add a [read-only storage preflight](https://github.com/fishpen0/model-archive/blob/580679cffc69a74ac18531552e70625328df055b/storage.py) and tests for mount identity, marker, all archive bytes, temporary space, physical free space and a 150 GB reserve inside the 2 TB budget.
+- [x] Use anonymous Hub metadata access for the public pilot. Defer gated models until a read-only token can be supplied from a protected local file.
+
+## 3. Implement the thin wrapper
+
+See the [worker runbook](../unraid/model-archive/README.md#one-shot-worker). Tested the amd64 container locally with a disposable README and parent license selection, including a partial-file retry and offline verification. See Phase 4 for the live Unraid pilot results.
+
+- [x] Package the worker as a one-shot Linux amd64 container for `box` with pinned dependencies. Document the build, configuration and manual commands in `unraid/model-archive/README.md`. Mount the reviewed catalog and locks read-only and the archive read-write. No database or persistent service required.
+- [x] Implement `plan` to validate the mounted catalog snapshot, compare it with completed manifests and report missing, unmanaged and over-budget selections without writing files. Use the same checks inside `sync`. Run the storage preflight on the live mount before each transfer under the writer lock, including scratch/cache growth.
+- [x] Serialize runs with an exclusive local lock and test recovery after a crash. Download one file at a time using pinned `HfFileSystem` range reads into staging. Keep partial files on the array for retries. Bound auxiliary caches and keep bulk data out of the container layer and Unraid boot device.
+- [x] Re-read staged files. Check sizes and upstream digests where available, distinguishing LFS SHA-256 from Git blob IDs. Generate local SHA-256 for every file. Record the upstream verification method separately from the local SHA-256. Require an upstream digest for every file. On failure, preserve the last good revision, report the mismatch and require review before repair.
+- [x] Publish validated files to a new revision directory without overwriting prior receipts. Preserve ordinary files independent of Hub cache symlinks. Write `COMPLETE` last. Ignore incomplete directories when indexing and test recovery after interrupted publication.
+- [x] Implement offline `verify` and `inventory` commands. Rebuild JSON and CSV reports from completed manifests alone. Record source, revision, license, file hashes, byte counts, acquisition time and worker version. Store subsequent audit results separately from the immutable receipts.
+
+```text
+Models/
+  .staging/<id>/<lock-digest>/
+  archive/<owner>/<repo>/<commit>/<id>/<lock-digest>/
+    files/                  # original relative paths
+    notices/LICENSE         # when separately pinned
+    selection.yaml
+    lock.json
+    manifest.json
+    SHA256SUMS
+    COMPLETE
+  reports/
+    web/                    # generated catalog and sanitized metadata only
+    runs/                   # local audit and sync history
+```
+
+## 4. Validate the pilot and recovery
+
+- [x] Enable only the pinned Qwen selection and dry-run the amd64 worker against a disposable local archive. Expected incoming size is 7,458,391,584 bytes. Package the image, catalog, locks, checksums and [pilot helper](../unraid/model-archive/pilot.sh).
+- [x] Ran the [pilot procedure](../unraid/model-archive/README.md#phase-4-pilot) on Box with locally loaded image `model-archive:0.1.0-d320e2e`. Stopping mid-transfer left 503,316,480 bytes. The new plan called for 6,955,075,104 more bytes. The same staged file grew after restart. Docker briefly retained the container name after stop, so the helper now waits for cleanup.
+- [x] Confirmed the live writer rejected a competing plan. In an isolated offline tmpfs container on Box, verified missing marker and budget refusal, coexistence of two revisions, retention after catalog removal and detection of same-size corruption. No production artifacts were modified by these failure tests.
+- [x] Replanned with zero incoming bytes and repeated sync without networking. Fresh network-disabled containers rebuilt the inventory and verified all three files at 2026-12-30 00:32 UTC. GGUF SHA-256 matched the pinned [lock](https://github.com/fishpen0/model-archive/blob/580679cffc69a74ac18531552e70625328df055b/locks/qwen35-9b-q6.json).
+- [ ] Restore a selection from an independent backup to a scratch directory and verify the restored checksums. Prioritize irreplaceable checkpoints and adapters for backup.
+
+## 5. Schedule local maintenance and expand
+
+- [x] Registered [nightly maintenance](../unraid/model-archive/README.md#apply-a-reviewed-snapshot-between-runs) at 04:37 Box local time in Unraid's active and persistent cron configuration. The [worker](https://github.com/fishpen0/model-archive/commit/f1c7eca) holds one lock through sync, rotating verification and weekly anonymous upstream checks. Reviewed locks only change through Git. The Phase 5 image was `model-archive:0.2.0-f1c7eca`. [Buildkite passed](https://buildkite.com/fishpen0/model-archive/builds/3).
+- [x] Maintenance writes `reports/status.json` and dated run reports with last success, pending bytes, capacity, per-revision audit results, oldest verification and upstream status. Acquisition and audit failures return nonzero. On Box, three manual runs rotated through all three selections with unchanged upstream timestamps and no repeat transfers.
+- [x] Added Qwen3 Embedding and Reranker 0.6B (2,414,977,385 bytes). All three selections passed offline verification at 2026-12-30 01:38 UTC. Archive usage including reports was 9,873,397,317 bytes.
+- [x] Queued Gemma 4 12B IT Q4_0 with Q8_0 projector and the historical Qwen2.5 Coder 7B Instruct four-shard checkpoint for the first scheduled run. Box planned 22,621,908,290 incoming bytes with 1,817,487,917,177 bytes of headroom after peak and reserve. The 510 GB flagship stays excluded pending explicit review.
+- [ ] After the first scheduled run, confirm five published selections, zero pending bytes and no errors. Review actual capacity before another expansion.
+
+## 6. Browse the archive on the web
+
+- [x] Have `inventory` generate a static, read-only catalog in `reports/web/` from the latest complete inventory and audit results. Bundle assets locally so browsing works without the Hub. Display the snapshot time and keep the last good catalog if regeneration fails.
+- [x] Group artifacts by model and show parent models, derivatives and retained revisions together. Support search and filters for publisher, capability, format, quantization, license and verification status. Distinguish requested, archived, unmanaged and failed items.
+- [x] Give each selection a stable detail page with its pinned upstream link, file list, sizes, hashes, latest verification result and any available update. Show whether each hash was checked against upstream or recorded locally. Escape upstream text and exclude private paths, tokens and signed URLs.
+- [x] Serve only the generated web directory through a private static HTTP service on `box` with a read-only mount. Keep the archive root, staging files and raw logs outside the web root. Catalog changes go through Git. Test that a browser can compare two revisions but cannot fetch weights or trigger writes.
+
+Deployed [the private catalog](http://box.ferret-pound.ts.net:8745/) on Box with [worker 3b5c1c9](https://github.com/fishpen0/model-archive/commit/3b5c1c9). [Buildkite passed](https://buildkite.com/fishpen0/model-archive/builds/4) with 24 tests. See the [service runbook](../unraid/model-archive/README.md#browse-the-archive). Offline refresh preserved three verified and two requested selections. Chrome compared two revisions in a disposable fixture. Live requests for all three payload paths, traversal and raw reports returned 404. POST, PUT and DELETE returned 501. Docker inspection confirmed a single read-only web mount and a Tailscale-only port.
+
+## 7. Monitor archive health in Grafana
+
+- [x] Emit structured run summaries to stdout under a stable container name. Reuse [Unraid Alloy](../unraid/alloy/config.alloy) for Loki logs. Verify short-lived runs are captured and retain local reports even if monitoring is unavailable.
+- [x] Write an aggregate Prometheus textfile atomically after each run. Configure Alloy's Unix exporter textfile collector and document its read-only directory mount in the [Alloy README](../unraid/alloy/README.md). Preserve the last successful sync timestamp across failures. Keep per-file details in the catalog and logs to bound metric cardinality.
+- [x] Add `kubernetes/apps/observability/model-archive-dashboard/` following the [Unraid dashboard](../kubernetes/apps/observability/unraid-dashboard/app/dashboard-configmap.yaml) pattern. Register it in the observability Kustomization, depend on `monitoring` and label the ConfigMap `grafana_dashboard: "1"`. Only monitoring needs cluster resources.
+- [x] Plot used, reserved and remaining bytes against the 2 TB budget, queued bytes, artifact counts, last successful sync, oldest verification and outstanding checksum failures. Link to the catalog and recent Loki errors. Show missing telemetry as unknown.
+- [x] Add [alerts](alerts.md) for checksum failures, exhausted headroom, missing telemetry and no successful sync for 48 hours. Test with a corrupted fixture and a missed run. Confirm sync, verification, recovery and catalog generation still work with Grafana and the cluster offline.
+
+[Grafana dashboard](https://grafana.ferret-pound.ts.net/d/model-archive/model-archive) and [four rules](../kubernetes/apps/observability/model-archive-dashboard/app/alerts.yaml) installed directly from the app Kustomization. Flux reconciles the dashboard and rules from the observability Kustomization on main. [Worker 580679c](https://github.com/fishpen0/model-archive/commit/580679c) passed [Buildkite](https://buildkite.com/fishpen0/model-archive/builds/5) and 26 unit tests. Box's network-disabled inventory reached Loki and exported 15 gauges with zero textfile scrape errors. All dashboard queries executed successfully. Isolated promtool simulations passed using the deployed Prometheus image. All rules evaluated healthy and inactive. Alertmanager has no notification destination configured.

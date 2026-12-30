@@ -57,3 +57,8 @@ all there — `kubectl get csr`, Flux Kustomization status, Tailscale device lis
 operator pod restarts — but I had to go look. The cost of not alerting on these
 is that you don't notice for months, and then you have to rediscover the whole
 mental model on the fly.
+
+### Model archive on Box
+
+- [x] [Prometheus rules](../kubernetes/apps/observability/model-archive-dashboard/app/alerts.yaml) cover outstanding verification failures for 2 minutes, exhausted queue headroom for 5 minutes, missing telemetry or a report older than 36 hours for 15 minutes, and no successful sync for 48 hours with a 5-minute grace period.
+- [ ] Configure an approved Alertmanager notification destination. Only the null receiver was configured when these rules were installed. Check [Prometheus alerts](https://prometheus.ferret-pound.ts.net/alerts) until delivery is configured.

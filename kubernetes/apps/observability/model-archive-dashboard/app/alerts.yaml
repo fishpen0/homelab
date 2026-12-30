@@ -1,0 +1,47 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: model-archive
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: model-archive
+      rules:
+        - alert: ModelArchiveVerificationFailed
+          expr: model_archive_verification_failures{source="unraid",instance="box"} > 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Archive verification failed on Box
+            description: Inspect the failed selections in the catalog and verify an independent backup before repair.
+        - alert: ModelArchiveHeadroomExhausted
+          expr: model_archive_headroom_bytes{source="unraid",instance="box"} <= 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: No archive headroom remains on Box
+            description: Review the queued downloads, staging and available space before enabling more selections.
+        - alert: ModelArchiveTelemetryMissing
+          expr: |
+            absent(model_archive_last_run_timestamp_seconds{source="unraid",instance="box"})
+            or absent(model_archive_headroom_bytes{source="unraid",instance="box"})
+            or absent(model_archive_verification_failures{source="unraid",instance="box"})
+            or (time() - model_archive_last_run_timestamp_seconds{source="unraid",instance="box"} > 36 * 3600)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Archive telemetry is missing or stale
+            description: Check the Unraid schedule, worker summary, Alloy textfile collector and remote write.
+        - alert: ModelArchiveSyncOverdue
+          expr: time() - model_archive_last_sync_timestamp_seconds{source="unraid",instance="box"} > 48 * 3600
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: No successful Box archive sync in 48 hours
+            description: Check the nightly job, pending bytes, upstream availability and latest local run report.

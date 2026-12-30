@@ -1,4 +1,4 @@
-// Alloy on Unraid (box, 192.168.1.98): ships docker logs + host metrics to the
+// Alloy on Unraid (box, 192.168.13.30): ships docker logs + host metrics to the
 // cluster over the tailnet. See README.md for the container mounts/extra-hosts this needs.
 
 // ---- Logs: every docker container, via the docker socket ----
@@ -49,6 +49,12 @@ prometheus.exporter.unix "host" {
   procfs_path = "/host/proc"
   sysfs_path  = "/host/sys"
   rootfs_path = "/host/root"
+
+  // The worker copies only aggregate gauges into the existing read-only log mount.
+  enable_collectors = ["textfile"]
+  textfile {
+    directory = "/host/var/log/model-archive"
+  }
 }
 
 discovery.relabel "host" {
