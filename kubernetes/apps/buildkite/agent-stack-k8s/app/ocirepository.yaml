@@ -8,8 +8,8 @@ spec:
   url: oci://ghcr.io/buildkite/helm/agent-stack-k8s
   # Renovate bumps tag + digest together; Flux pulls by digest.
   ref:
-    tag: 0.54.1
-    digest: sha256:d790ee28e018b4e2c11c13ca29f1bc2d80ebee46bbfd401996f8ed8376daf19b
+    tag: 0.54.2
+    digest: sha256:d4a9055cfd388e86120b586bab5ba9e61276601da6ed7e19e5bf53d02e96e236
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
