@@ -72,7 +72,13 @@ Models/
 - [x] Stage [4A](https://github.com/fishpen0/model-archive/blob/3334a11492a1e75c5e0f8154e632bd0ec65625fc/batch-4.md) with [Buildkite #8](https://buildkite.com/fishpen0/model-archive/builds/8). After Batch 3 succeeds, check that only FLUX.2 Klein 4B, SDXL Base 1.0 and Wan 2.1 T2V 1.3B are queued. They add 40,488,516,278 bytes in 50 files. The 4A image disables the two 4B entries.
 - [x] Box completed the 4A offline audit on 2026-12-30 at 04:15 UTC with 14 verified selections totaling 100,839,847,088 bytes, zero pending bytes and zero failures.
 - [x] After verification, [activate 4B](https://github.com/fishpen0/model-archive/commit/a353e9a121f881adda03492499339f879ac174f3) for Gemma 4 12B IT and Qwen3.5 9B. [Buildkite #9](https://buildkite.com/fishpen0/model-archive/builds/9) passed. The live plan matched 43,281,158,175 bytes in 25 files. Box started the first download on 2026-12-30 at 04:17 UTC.
-- [ ] Confirm the final offline audit of 16 selections totaling 144,121,005,263 bytes after acquisition.
+- [x] Batch 4B passed the full offline audit at 04:56 UTC on 30 December 2026. All 16 selections totaling 144,121,005,263 bytes verified successfully.
+
+### Batch 5
+
+- [x] Deploy [5A](https://github.com/fishpen0/model-archive/blob/052160f35dbf4d5cd5e51c2072d8b380e4f6bf9b/batch-5.md) after [Buildkite #10](https://buildkite.com/fishpen0/model-archive/builds/10). The live plan included Gemma 4 E2B IT, Qwen3.5 9B Heretic Q8 with its projector and Whisper Large V3. All four 5B entries remained disabled. Box started the 23,816,054,306-byte run at 06:41 UTC.
+- [ ] Require a clean offline audit of 19 selections totaling 167,937,059,569 bytes before enabling 5B.
+- [ ] Compare the 5B plan with 61,500,350,168 bytes across 49 files. Verify 23 selections totaling 229,437,409,737 bytes after acquisition.
 
 ## 6. Browse the archive on the web
 
