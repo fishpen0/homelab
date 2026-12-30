@@ -79,7 +79,13 @@ Models/
 - [x] Deploy [5A](https://github.com/fishpen0/model-archive/blob/052160f35dbf4d5cd5e51c2072d8b380e4f6bf9b/batch-5.md) after [Buildkite #10](https://buildkite.com/fishpen0/model-archive/builds/10). The live plan included Gemma 4 E2B IT, Qwen3.5 9B Heretic Q8 with its projector and Whisper Large V3. All four 5B entries remained disabled. Box started the 23,816,054,306-byte run at 06:41 UTC.
 - [x] Box verified all 19 selections totaling 167,937,059,569 bytes offline at 07:26 UTC on 30 December 2026 with no errors or pending transfers.
 - [x] Activate [5B](https://github.com/fishpen0/model-archive/commit/d6628746697331fb1dfbaae1ca43b1061f0da245) after [Buildkite #11](https://buildkite.com/fishpen0/model-archive/builds/11). The live plan matched 61,500,350,168 bytes across 49 files for DeepSeek R1 Distill Qwen 7B, Dolphin 3.0 Llama 3.1 8B, GPT-OSS 20B original and Qwen3 8B Base. Box started the transfer at 07:28 UTC.
-- [ ] Confirm the full offline audit of 23 selections totaling 229,437,409,737 bytes after acquisition.
+- [x] Batch 5B passed the full offline audit at 08:28 UTC on 30 December 2026 with 23 verified selections totaling 229,437,409,737 bytes.
+
+### Batch 6
+
+- [x] Deploy [6A](https://github.com/fishpen0/model-archive/blob/753e2f497db3e23688fd53485ec7fdb1aeaaeeee/batch-6.md) after [Buildkite #12](https://buildkite.com/fishpen0/model-archive/builds/12). Box started the 80,035,129,870-byte run for DeepSeek R1 Distill Qwen 32B and Mistral 7B Instruct v0.3 at 08:52 UTC. Both Qwen4 entries remained disabled.
+- [ ] Require a full offline audit of 25 selections totaling 309,472,539,607 bytes before enabling 6B.
+- [ ] Compare the two-entry 6B queue with 147,188,513,088 bytes. Verify 27 selections totaling 456,661,052,695 bytes after acquisition.
 
 ## 6. Browse the archive on the web
 
