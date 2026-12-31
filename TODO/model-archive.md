@@ -86,7 +86,14 @@ Models/
 - [x] Deploy [6A](https://github.com/fishpen0/model-archive/blob/753e2f497db3e23688fd53485ec7fdb1aeaaeeee/batch-6.md) after [Buildkite #12](https://buildkite.com/fishpen0/model-archive/builds/12). Box started the 80,035,129,870-byte run for DeepSeek R1 Distill Qwen 32B and Mistral 7B Instruct v0.3 at 08:52 UTC. Both Qwen4 entries remained disabled.
 - [x] Box verified all 25 selections totaling 309,472,539,607 bytes offline at 12:30 UTC on 2026-12-30 with zero failures before enabling 6B.
 - [x] Deploy [6B](https://github.com/fishpen0/model-archive/commit/0e159a528c512a6c534cca8fc7895e88b1595f82) after [Buildkite #13](https://buildkite.com/fishpen0/model-archive/builds/13). Box confirmed the two Qwen4 selections totaled 147,188,513,088 bytes and started the run at 12:32 UTC.
-- [ ] Verify 27 selections totaling 456,661,052,695 bytes after acquisition.
+- [x] Box verified all 27 selections totaling 456,661,052,695 bytes offline at 14:49 UTC on 30 December 2026.
+
+### Batch 7
+
+- [x] Deploy [7A](https://github.com/fishpen0/model-archive/blob/7c74384a964bc463f8fbb23357a559046e67c74d/batch-7.md) after [Buildkite #14](https://buildkite.com/fishpen0/model-archive/builds/14). Box started the 90,915,039,624-byte transfer for Muse Glimmer and the two Gemma Heretic selections at 19:44 UTC on 30 December 2026.
+- [x] Box verified 30 selections totaling 547,576,092,319 bytes offline at 21:31 UTC on 30 December 2026 before enabling 7B.
+- [x] Deploy [7B](https://github.com/fishpen0/model-archive/commit/2f1a4a1e70bd614e31964e7c8d8dbd597851f8e7) after [Buildkite #15](https://buildkite.com/fishpen0/model-archive/builds/15). Box confirmed the 191,993,701,246-byte queue for both GPT-OSS 120B selections and NemoChonk and started at 21:33 UTC.
+- [x] Box verified all 33 core selections totaling 739,569,793,565 bytes offline at 01:31 UTC on 31 December 2026. No failures, unverified selections or pending bytes remained. The live catalog matched every pinned revision and selection size.
 
 ## 6. Browse the archive on the web
 
