@@ -1,10 +1,10 @@
 # Unraid model collection
 
-Selection snapshot, 28 December 2026. See the [implementation plan](../../TODO/model-archive.md) for rollout and recovery. These are acquisition decisions and estimates. Only a reviewed, enabled catalog entry with a matching lock authorizes a download.
+Box verified all **33 core selections** on 31 December 2026. The [rollout log](../../TODO/model-archive.md) records the audits. The tables retain the original 28 December estimates. The [pinned locks](https://github.com/fishpen0/model-archive/tree/2f1a4a1e70bd614e31964e7c8d8dbd597851f8e7/locks) specify the exact files acquired, including exclusions of duplicate exports.
 
 ## Budget and priorities
 
-Plan for **2,000 GB** on Unraid, in decimal units. The 33 core selections total **920.40 GB**. Adding the optional DeepSeek flagship brings the 34 selections to **1,430.40 GB**, leaving **569.60 GB** free, or **419.60 GB** for growth after the 150 GB operating reserve. Keep the flagship disabled pending a separate budget decision. Backups need independent capacity.
+The original estimate was 920.40 GB. The 427 archived files total **739.57 GB** (739,569,793,565 bytes). Box reported **1,110.41 GB** of headroom within the 2,000 GB budget after reports, the 150 GB reserve and scratch space. The optional 510 GB flagship remains excluded pending a separate decision. Backups need independent capacity.
 
 The archive serves practical offline use, historical preservation and independence from hosted services. Current hardware is a desktop RTX 5070 Ti with 16 GB VRAM and 32 GB DDR4, primarily Windows. A future high-memory Mac Studio or Framework Desktop is possible. Sizes below are disk estimates, not measured memory or speed. Runtime fit remains untested. Client setup and inference are outside this archive project.
 
@@ -68,7 +68,7 @@ Each row is one acquisition selection. A model may have both an original and a r
 |---|---|---:|---|
 | [cognitivecomputations/Dolphin3.0-Llama3.1-8B](https://huggingface.co/cognitivecomputations/Dolphin3.0-Llama3.1-8B/tree/main) | Repo | 16.1 | Independent instruction tuning on Llama 3.1. Preserve upstream and derivative terms. |
 | [cognitivecomputations/Dolphin3.0-Llama3.1-8B-GGUF](https://huggingface.co/cognitivecomputations/Dolphin3.0-Llama3.1-8B-GGUF/tree/main) | Dolphin3.0-Llama3.1-8B-Q6_K.gguf | 6.6 | Run Dolphin locally without converting the checkpoint. |
-| [igorls/gemma-4-12B-it-heretic](https://huggingface.co/igorls/gemma-4-12B-it-heretic/tree/main) | Repo | 24 | Archive the modified weights for comparison with Google's original. Resolve the license tag discrepancy first. |
+| [igorls/gemma-4-12B-it-heretic](https://huggingface.co/igorls/gemma-4-12B-it-heretic/tree/main) | Repo | 24 | Archive the modified weights for comparison with Google's original. Keep the derivative’s gemma tag separate from [Google’s Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license). |
 | [igorls/gemma-4-12B-it-heretic-GGUF](https://huggingface.co/igorls/gemma-4-12B-it-heretic-GGUF/tree/main) | gemma-4-12B-it-heretic-Q4_K_M.gguf | 7.38 | Text-only 4-bit runtime for the modified Gemma checkpoint. |
 | [spale04/Qwen3.5-9B-heretic-GGUF](https://huggingface.co/spale04/Qwen3.5-9B-heretic-GGUF/tree/main) | Qwen3.5-9B-heretic-Q8_0.gguf + mmproj-Qwen3.5-9B-F16.gguf | 10.45 | Second modified family with vision. Preserve this specific conversion because its exact edits may be hard to reproduce. |
 
@@ -78,8 +78,8 @@ Each row is one acquisition selection. A model may have both an original and a r
 |---|---|---:|---|
 | [ggml-org/Qwen4-35B-A3B-GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/main) | All 3 Q4_K_M shards + mmproj-Qwen4-35B-A3B-Q8_0.gguf | 33.53 | Ready-to-run sparse model for a larger machine. All shards and the projector belong together. |
 | [ggml-org/gpt-oss-120b-GGUF](https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/tree/main) | gpt-oss-120b-MXFP4.gguf | 63.4 | Portable 120B reasoning option for a high-memory workstation. |
-| [mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/main) | Repo | 63.3 | Long-document and tool-use alternative. Review the custom Mistral license and preview runtime first. |
-| [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b/tree/main) | Repo | 196 | Large reasoning reference. Check for redundant serializations before spending the entire allowance. |
+| [mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/main) | Repo | 63.3 | Long-document and tool-use alternative. Preserve the [custom license and preview runtime notes](https://github.com/fishpen0/model-archive/blob/7c74384a964bc463f8fbb23357a559046e67c74d/batch-7.md). |
+| [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b/tree/main) | Repo | 196 | Large reasoning reference. Kept the seven original shards and supporting files (65.28 GB), omitting root and Metal duplicates. |
 
 ### E. Optional flagship (510.00 GB)
 
