@@ -1,0 +1,312 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: box-ups-dashboard
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  box-ups.json: |
+    {
+      "uid": "box-ups",
+      "title": "Box · APC UPS",
+      "tags": [
+        "unraid",
+        "power"
+      ],
+      "schemaVersion": 39,
+      "refresh": "30s",
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "templating": {
+        "list": [
+          {
+            "name": "ds_prom",
+            "type": "datasource",
+            "query": "prometheus"
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Telemetry available",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "expr": "(ups_read_success{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)) or on() vector(0)",
+              "refId": "A",
+              "instant": true,
+              "range": false,
+              "legendFormat": "Telemetry available"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Unavailable",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "No",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "Yes",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "On battery",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "expr": "ups_on_battery{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": true,
+              "range": false,
+              "legendFormat": "On battery"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "Unavailable",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "No",
+                      "color": "green"
+                    },
+                    "1": {
+                      "text": "Yes",
+                      "color": "red"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Battery charge",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "expr": "ups_charge_percent{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": true,
+              "range": false,
+              "legendFormat": "Battery charge"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Runtime remaining",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "targets": [
+            {
+              "expr": "ups_runtime_seconds{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": true,
+              "range": false,
+              "legendFormat": "Runtime remaining"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Estimated output · 900 W × load",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "expr": "ups_estimated_output_watts{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "Estimated output · 900 W × load"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Load",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "expr": "ups_load_percent{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "Load"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Utility voltage",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 12,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "expr": "ups_input_volts{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "Utility voltage"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Battery voltage",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prom}"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 12,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "expr": "ups_battery_volts{instance=\"box\"} and on(instance) (time() - ups_poll_timestamp_seconds{instance=\"box\"} < 130)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "Battery voltage"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt",
+              "noValue": "Unavailable"
+            },
+            "overrides": []
+          }
+        }
+      ]
+    }
