@@ -8,7 +8,8 @@ on Box has active thresholds once enabled.
 
 ## Installed on Box
 
-NUT v3 (nut3 2026.12.18.1) runs standalone with ups@127.0.0.1.
+NUT v3 (nut3 2026.12.18.1) runs in netserver mode with listeners on
+127.0.0.1 for local monitoring and 172.30.10.1 for Home Assistant.
 SHUTDOWN=none disables the plugin timer. The managed upsmon custom
 directive MINSUPPLIES 0 prevents automatic low-battery shutdown.
 UPSKILL and commands are disabled. Revisit both shutdown settings before
@@ -44,25 +45,24 @@ only to this 900 W model. The estimate excludes UPS losses and charging.
 
 ## Home Assistant Core
 
-Box is 192.168.13.30. Home Assistant Core is 192.168.13.40 on a separate
-Docker LAN address. Verify connectivity from Core, since Docker can
-isolate the host from its own LAN containers. Limit status access to
-trusted clients. Avoid exposing either port to the internet.
+Home Assistant Core keeps its macvlan LAN address 192.168.13.40 and default
+route on eth0. The Unraid template lists `ups-monitoring` under Extra Networks.
+This internal Docker bridge uses 172.30.10.0/29 with gateway 172.30.10.1.
+If rebuilding Docker networks, restore the bridge before starting NUT and
+Home Assistant. Verify both listeners after reboot with `ss -lnt | grep 3493`.
 
-Under Settings → Devices & services add [APC UPS Daemon](https://www.home-assistant.io/integrations/apcupsd/)
-on TCP 3551 or [NUT](https://www.home-assistant.io/integrations/nut/)
-on TCP 3493. Omit control credentials. Enable the load percentage entity.
-Prefer measured real output watts if available. Otherwise create a
-Template helper with device class Power, state class Measurement, unit W.
-Replace the example entity with the selected integration's actual load
-entity. This template returns no measurement when the source is unavailable.
+The [NUT integration](https://www.home-assistant.io/integrations/nut/)
+reads 172.30.10.1:3493 without control credentials. Battery runtime is
+enabled explicitly. The UPS reports percentage load and rated watts.
+`sensor.homelab_ups_estimated_power` is a Template helper with device class
+Power, state class Measurement and unit W.
 
-    {% set load = states('sensor.example_ups_load') %}
+    {% set load = states('sensor.homelab_ups_load') %}
     {{ (load | float * 9) if is_number(load) else none }}
 
-Create an Integral helper from that power sensor using left sums, hours,
-kilo prefix and a maximum sub-interval of five minutes. In Energy →
-Individual devices add the kWh helper and W sensor together as Homelab UPS.
+`sensor.homelab_ups_estimated_energy` integrates that power sensor with
+left sums, hours, kilo prefix, three decimals and a five-minute maximum
+sub-interval. Energy → Individual devices pairs the helpers as Homelab UPS.
 Avoid adding this downstream load to grid import. Group any separately
 metered downstream equipment under the UPS to prevent double counting.
 For cost, use the actual existing tariff on incremental kWh, especially if
