@@ -81,3 +81,29 @@ prometheus.remote_write "cluster" {
     url = "https://prometheus.ferret-pound.ts.net/api/v1/write"
   }
 }
+
+// Independent of the archive collector. Reject snapshots older than two polls in Grafana.
+prometheus.exporter.unix "ups" {
+  set_collectors = ["textfile"]
+  textfile {
+    directory = "/host/var/log/ups"
+  }
+}
+
+discovery.relabel "ups" {
+  targets = prometheus.exporter.unix.ups.targets
+  rule {
+    target_label = "instance"
+    replacement  = "box"
+  }
+  rule {
+    target_label = "job"
+    replacement  = "unraid/ups"
+  }
+}
+
+prometheus.scrape "ups" {
+  targets         = discovery.relabel.ups.output
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.cluster.receiver]
+}
